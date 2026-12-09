@@ -1,0 +1,131 @@
+# Video Director Skill (`/video-director`)
+
+> **Master AI Creative Director, Motion Graphics & Programmatic Video Production Suite** for Antigravity, Claude Code, Codex, Cursor, and OpenCode — covering **commercial videos, paid social ads, Instagram Reels, TikTok, YouTube Shorts, talking-head repurposing, and Arabic (RTL) + English (LTR) motion graphics**.
+
+---
+
+## What's Inside This Repository
+
+This repository bundles the original **`/video-director`** orchestrator, 6 deep progressive-disclosure production playbooks, a stdlib Python CLI validator (`scripts/video_director.py`), unit tests, and 3 battle-tested companion video skills ready out of the box:
+
+| Skill | Role | Capabilities |
+| :--- | :--- | :--- |
+| **`video-director`** *(Original)* | Master Creative Director & Orchestrator | 5-stage commercial workflow, 6 domain playbooks (`references/`), CSV A/B batching, Arabic RTL motion rules, platform safe zones, and frame/audio QA |
+| **`remotion-best-practices`** *(Bundled)* | React Programmatic Video Engine | Official Remotion best practices across 14 modules (`create`, `markup`, `render`, `elements`, `multimedia`, `studio`, `maps`, etc.) |
+| **`remotion-captions`** *(Bundled)* | Word-Level Kinetic Captions | Whisper/JSON caption transcription, SRT import, and TikTok/Reels active-word caption rendering |
+| **`ffmpeg-skill`** *(Bundled)* | 41 Local FFmpeg Tools | Lossless cuts, silence removal, `9:16` reframing, subtitle burn-in, overlays, EBU R128 loudness, and platform compliance exports — zero cloud, zero API keys |
+
+---
+
+## Modular Knowledge Base (`skills/video-director/references/`)
+
+`/video-director` uses progressive disclosure — loading only the playbook(s) needed for the active brief:
+
+1. **`01-commercial-ad-strategy.md`** — Performance creative brief, 5 Schwartz awareness levels, 6 ad frameworks (`PAS`, `AIDA`, `UGC Native`, `Before-After-Bridge`, `Product Launch`, `Us vs. Them`), 0–3s scroll-stop hook matrix, and FTC/Meta claim guardrails.
+2. **`02-reels-shorts-safezones.md`** — Exact pixel safe-zone coordinates for Instagram Reels, TikTok, YouTube Shorts, Universal `9:16` (`x: 60..920`, `y: 250..1440`), `4:5` Meta Feed, `1:1` Square, and `16:9` YouTube/Web Hero, plus retention pacing and seamless loop design.
+3. **`03-motion-graphics-craft.md`** — The 10 Anti-AI-Slop rules, 12 animation principles mapped to Remotion `spring()` presets, 5-layer scene depth stack, object-carried transitions, and shot recipes.
+4. **`04-arabic-bilingual-motion.md`** — Production-grade **Arabic (RTL) & Bilingual AR/EN** motion design: curated font pairings (`Cairo`, `IBM Plex Sans Arabic`, `Readex Pro`, `Alexandria`), zero-ligature-break animation (word-stagger & RTL `clip-path` wipes — never per-character splitting), `<bdi dir="ltr">` BiDi isolation for prices/URLs/brands, and RTL motion sweeps.
+5. **`05-talking-head-and-sound.md`** — Talking-head Reels pipeline (silence trimming, `9:16` active-speaker reframing, B-roll cutaways, text-behind-subject isolation) + measured sound mastering (`Voiceover > SFX > Music`, `-8 to -12 dB` ducking, `-16 LUFS` integrated, `≤ -4 dBFS` true peak).
+6. **`06-batch-ab-and-qa.md`** — Data-driven CSV A/B ad factory (`1 parameterized template × CSV = N variants`), single-variable test hygiene, contact-sheet visual QA, and final exported MP4 technical QA gate.
+
+---
+
+## Installation
+
+### Option 1 — Skills CLI (Recommended for Antigravity, Claude Code, Codex, Cursor, OpenCode)
+
+```bash
+# Install the entire 4-skill video suite
+npx skills add Muaz-Aldalil/video-director-skill
+
+# Or install only the master /video-director orchestrator
+npx skills add Muaz-Aldalil/video-director-skill@video-director
+```
+
+### Option 2 — Clone Directly
+
+```bash
+git clone https://github.com/Muaz-Aldalil/video-director-skill.git
+cd video-director-skill
+```
+
+Copy `skills/*` into your agent's skill directory:
+- **Antigravity:** `.agents/skills/` (project) or `~/.gemini/config/skills/` (global)
+- **Claude Code:** `.claude/skills/` (project) or `~/.claude/skills/` (global)
+- **Codex:** `.agents/skills/` (project) or `~/.agents/skills/` (global)
+- **OpenCode:** `.opencode/skills/` (project) or `~/.config/opencode/skills/` (global)
+
+### Optional Companion Skills (Recommended Add-Ons)
+
+For one-shape talking-head B-roll, local SAM 2 subject isolation, HTML launch explainers, and CC0 `-16 LUFS` sound design, pair this suite with [`Barty-Bart/motion-graphics`](https://github.com/Barty-Bart/motion-graphics):
+
+```bash
+npx skills add Barty-Bart/motion-graphics@sound-effects
+npx skills add Barty-Bart/motion-graphics@motion-broll
+npx skills add Barty-Bart/motion-graphics@explainer-high-energy
+```
+
+---
+
+## Deterministic Local CLI (`scripts/video_director.py`)
+
+Zero external Python dependencies (Python 3.10+ stdlib only; `ffmpeg` + `ffprobe` required for `qa-check`). Every command writes structured JSON/SVG artifacts to `--output`:
+
+```bash
+# 1. Export platform safe zones + generate a visual QA overlay SVG
+python scripts/video_director.py specs \
+  --platform universal-9x16 \
+  --output out/specs.json \
+  --svg-guide out/safezone-9x16.svg
+
+# 2. Scaffold a bilingual creative brief & beat-locked scene sheet
+python scripts/video_director.py brief-init \
+  --title "SaaS Launch Reel" \
+  --format reel \
+  --platform reels \
+  --locale bilingual \
+  --duration 15 \
+  --bpm 128 \
+  --output out/project
+
+# 3. Compute exact BPM beat timestamps & frame slots
+python scripts/video_director.py beat-grid \
+  --bpm 128 --duration 15 --fps 30 --beats-per-scene 4 \
+  --output out/beat_grid.json
+
+# 4. Validate an A/B CSV batch (flags confounded tests & Arabic BiDi hazards)
+python scripts/video_director.py ab-matrix \
+  --csv skills/video-director/templates/ab-variants.sample.csv \
+  --output out/render_manifest.json
+
+# 5. Measure & validate the final exported MP4 (resolution, H.264, yuv420p, AAC 48kHz, LUFS, true peak)
+python scripts/video_director.py qa-check \
+  --input out/final.mp4 \
+  --platform reels \
+  --output out/qa_report.json
+```
+
+---
+
+## Running Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Requires Python 3.10+. If `ffmpeg` and `ffprobe` are on `PATH`, the suite also encodes real temporary test MP4s to verify both `PASS` and `FAIL` paths of `qa-check`.
+
+---
+
+## Example Prompts
+
+- *"/video-director Create a 15-second bilingual Arabic/English Instagram Reel commercial for our SaaS launch at 128 BPM with 3 A/B hook variants."*
+- *"/video-director Turn `raw_founder.mp4` into a 30-second TikTok Reel: remove dead silences, reframe to 9:16, add kinetic captions inside the universal safe zone, and master audio to -16 LUFS."*
+- *"/video-director Build a parameterized Remotion ad template and generate a render manifest from `variants.csv` across 9:16 and 4:5 placements."*
+
+---
+
+## Licensing & Attribution
+
+- Original `/video-director` skill, 6 playbooks, templates, CLI (`scripts/video_director.py`), and tests: **MIT License** — see [`LICENSE`](./LICENSE).
+- Bundled third-party companion skills (`ffmpeg-skill`, `remotion-best-practices`, `remotion-captions`): full upstream credits and license terms are documented in [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md).
