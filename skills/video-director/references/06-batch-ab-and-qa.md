@@ -70,7 +70,7 @@ python scripts/video_director.py qa-check --input out/final.mp4 --platform reels
 | **Codec & Pixel Format** | `h264` + **`yuv420p`** | Re-encode with `-c:v libx264 -pix_fmt yuv420p -movflags +faststart` |
 | **Audio Codec & Rate** | `aac` @ `48000 Hz` | Re-mux audio with `-c:a aac -ar 48000 -b:a 192k` |
 | **Integrated Loudness** | **`-18.0` to `-14.0 LUFS`** (target `-16.0 LUFS`) | Adjust mix gain / run `sound-effects` loudness pass |
-| **True Peak** | **`≤ -4.0 dBFS` target** (hard fail `> -1.0 dBFS`) | Apply brickwall limiter (`alimiter=limit=-4dB`) & re-measure |
+| **True Peak** | **`≤ -4.0 dBFS` target** (hard fail `> -1.0 dBFS`) | Apply brickwall limiter (`alimiter=limit=0.63:level=false`) & re-measure |
 | **Duration Bounds** | Within target platform limits & brief budget | Trim end-card or adjust beat budget |
 
 ---

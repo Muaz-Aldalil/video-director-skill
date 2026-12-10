@@ -15,6 +15,7 @@
     "fps": { "type": "integer", "enum": [24, 25, 30, 60] },
     "bpm": { "type": "number", "minimum": 60, "maximum": 200 },
     "duration_sec": { "type": "number", "minimum": 3, "maximum": 300 },
+    "style_grammar": { "type": "string" },
     "safe_zone": {
       "type": "object",
       "required": ["x", "y", "width", "height"],
@@ -34,6 +35,8 @@
         "properties": {
           "scene_id": { "type": "string" },
           "role": { "type": "string", "enum": ["hook", "problem", "agitate", "solve", "demo", "proof", "comparison", "cta_endcard"] },
+          "shot_recipe": { "type": "string" },
+          "style_grammar": { "type": "string" },
           "start_sec": { "type": "number", "minimum": 0 },
           "end_sec": { "type": "number", "minimum": 0 },
           "start_frame": { "type": "integer", "minimum": 0 },

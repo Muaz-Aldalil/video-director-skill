@@ -22,7 +22,7 @@ Apply EVERY rule to every composition:
 7. **Idle Elements Breathe:** Anything remaining on screen > `2.0s` gets subtle sinusoidal life (`Math.sin(frame / fps * 2.2) * 4px` float or `1.0 + 0.012 * sin(...)` scale).
 8. **All Timing Derives From `fps` (`useVideoConfig()`):** Never hardcode magic frame numbers like `45` or `90` without deriving from `Math.round(seconds * fps)`.
 9. **One Centralized Theme Token Object:** Define `THEME = { colors, fonts, springs, radii, safeZones }` in one `theme.ts` file. Never scatter magic hex colors or random easing numbers across components.
-10. **Strict Media & Visual QA:** Use `<OffthreadVideo>` (never `<Video>`) in Remotion, embed all fonts deterministically (`@remotion/google-fonts` or base64 `@font-face`), and **inspect rendered contact-sheet frames before delivering**.
+10. **Strict Media & Visual QA:** Use `<Video>` from `@remotion/media` (Remotion v4+ standard — never raw HTML `<video>`; use `<OffthreadVideo>` only on legacy Remotion v3), embed all fonts deterministically (`@remotion/google-fonts` or base64 `@font-face`), and **inspect rendered contact-sheet frames before delivering**.
 
 ---
 

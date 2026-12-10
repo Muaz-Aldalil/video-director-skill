@@ -13,13 +13,18 @@ Chain your local tools in this exact order — zero cloud upload required:
 - Goal: spoken cadence hits **150–175 words/minute** with zero "umm / dead-air" drop-offs in the first 3 seconds.
 
 ### Step 2 — Active-Speaker `9:16` Reframe (`ffmpeg-skill`)
-- Reframe `16:9` raw footage into `1080 × 1920` vertical (`scripts/reframe.py` / crop filters), keeping the speaker's eyes around the **upper-third line (`y ≈ 560–680px`)** so:
+- Reframe `16:9` raw footage into `1080 × 1920` vertical (`scripts/crop.py`, `scripts/fit.py`, `scripts/cropdetect.py`, `scripts/pad.py` in `ffmpeg-skill`), keeping the speaker's eyes around the **upper-third line (`y ≈ 560–680px`)** so:
   - Top `250px` stays clear for platform UI & hook titles
   - Lower safe zone (`y ≈ 1160–1360px`) stays clean for kinetic captions!
 - Add subtle **punch-in jump cuts** (`scale 1.00 ↔ 1.08`) on emphasis sentences to hide jump-cut seams and reset viewer attention every `2–3s`.
 
-### Step 3 — Word-Level Captions (`remotion-captions` or `ffmpeg-skill`)
-- Extract exact word-level timestamps (`.srt` / `.json` via Whisper / `remotion-captions` `transcribe-captions.md`).
+### Step 3 — Word-Level Captions (`remotion-captions`, `align-captions` / `whisperX`, or `ffmpeg-skill`)
+- Extract exact word-level timestamps using either:
+  - **`@remotion/whisper-webgpu`** (`skills/remotion-captions/transcribe-captions.md`) when a compatible WebGPU device is available, **or**
+  - **`video_director.py align-captions`** with optional local **`whisperX`** (ideal for CPU `int8`, Arabic phoneme alignment, or speaker diarization) or an existing `.srt` / WhisperX JSON:
+    ```powershell
+    python scripts/video_director.py align-captions --from-whisperx out/raw_whisperx.json --output out/aligned.json --remotion-out public/captions.json
+    ```
 - Render 2–4 word active-highlight captions strictly inside `x: 60..920, y: 1160..1360`.
 - For Arabic speech, verify `dir="rtl"`, unbroken ligatures, and proper `<bdi dir="ltr">` around English terms (`references/04-arabic-bilingual-motion.md`).
 
@@ -32,15 +37,15 @@ Chain your local tools in this exact order — zero cloud upload required:
 
 ---
 
-## Part B: Measured Commercial Sound Design & Mastering (`sound-effects`)
+## Part B: Human Voiceover, Sound Design & Mastering (`voice-prep`, `vocal-master`, `sound-effects`)
 
-An AI agent cannot hear — **never judge audio "by feel" or deliver cheap oscillator beeps on commercial work.** Delegate the final audio pass to the installed **`sound-effects`** skill and enforce every measurement below:
+An AI agent cannot hear — **never judge audio "by feel" or deliver cheap oscillator beeps or stitched scene-by-scene TTS cuts on commercial work.** Follow `references/11-human-voiceover-and-pronunciation.md` for single-take voiceover prep (`voice-prep`) and zero-cut mastering (`vocal-master`), delegate final SFX layering to **`sound-effects`**, and enforce every measurement below:
 
 ### 1. Mixing Priority & Level Targets
 ```text
 Priority Order:  1. Voiceover (Speech)  >  2. SFX Hits & Transitions  >  3. Music Bed
 ```
-- **Voiceover (VO):** Clear, compressed, high-passed below `80 Hz`, sitting front-and-center (`~ -16 LUFS` solo).
+- **Voiceover (VO):** Generated or recorded in **ONE continuous take** (never stitched per scene!), then mastered via `video_director.py vocal-master` (`80 Hz` high-pass, optional `--denoise`, presence/de-ess EQ, `2.5:1` gentle compression, `-16 LUFS`, `≤ -4 dBFS` true peak; bridge any retake with `45ms` equal-power `acrossfade`).
 - **SFX Layer:** Real recorded CC0 / licensed audio (`sound-effects` default kit or verified Mixkit runtime cache) placed frame-accurately:
   - `whoosh` / transition swipe → **starts 2 frames (`~66ms`) BEFORE the visual cut** so the peak lands right on the cut.
   - `impact` / low boom → exact downbeat of Brand Slam or Hero Reveal (loudest SFX).
@@ -52,8 +57,8 @@ Priority Order:  1. Voiceover (Speech)  >  2. SFX Hits & Transitions  >  3. Musi
   - With VO (commercial / talking-head Reel): **duck music by `-8 to -12 dB`** smoothly whenever speech is active (`sidechaincompress` or volume keyframes with `150ms` attack / `300ms` release).
 
 ### 2. Beat-Grid Verification (Never Trust Auto-BPM Blindly)
-- Use `video_director.py beat-grid` to plan scenes at the music's real BPM (`120–132 BPM` hype, `100–115 BPM` SaaS explainer, `90–105 BPM` editorial/talking-head).
-- When syncing to an existing music file, verify kick-drum alignment via `sound-effects` low-pass `< 120 Hz` waveform plot — shift offset if `librosa` locked onto an off-beat!
+- Use `video_director.py beat-grid` for synthetic tempo planning (`120–132 BPM` hype, `100–115 BPM` SaaS explainer, `90–105 BPM` editorial/talking-head), or `video_director.py audio-beats` when syncing to a real music file (uses `librosa` via `uv run --with librosa` when available, with an automatic zero-dep `ffmpeg` PCM onset/drop fallback).
+- Verify kick-drum alignment via `sound-effects` low-pass `< 120 Hz` waveform plot — shift offset if beat tracking locked onto an off-beat!
 
 ### 3. Broadcast & Mobile Loudness Proof (Measured on Exported MP4)
 Always measure the **final exported `.mp4`** (never the pre-AAC WAV, because AAC encoding adds `+0.5 to +1.5 dB` inter-sample peaks!):

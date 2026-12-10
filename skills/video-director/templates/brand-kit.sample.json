@@ -1,0 +1,65 @@
+{
+  "_comment": "Per-system brand kit for /video-director. Create once per system to reuse across Reels, posters, carousels, and pitch videos without re-running long intake turns.",
+  "system_name": "Example System",
+  "brand_name_en": "Example Brand",
+  "brand_name_ar": "مثال للعلامة التجارية",
+  "website_url": "https://example.com",
+  "logos": {
+    "light": "assets/logo-light.svg",
+    "dark": "assets/logo-dark.svg",
+    "arabic_lockup": "assets/logo-ar.svg"
+  },
+  "palette": {
+    "primary": "#0F172A",
+    "accent": "#00BCD4",
+    "secondary_accent": "#E91E63",
+    "bg_dark": "#09090B",
+    "bg_light": "#F8FAFC",
+    "ink_dark": "#0F172A",
+    "ink_light": "#F8FAFC"
+  },
+  "fonts": {
+    "en_display": "Inter Tight",
+    "en_body": "Inter",
+    "ar_display": "Cairo",
+    "ar_body": "IBM Plex Sans Arabic"
+  },
+  "audience_presets": {
+    "users": {
+      "primary_platforms": ["reels", "tiktok", "shorts"],
+      "aspect": "9:16",
+      "tone": "Direct, benefit-first, fast visual proof",
+      "framework": "PAS",
+      "bpm": 128,
+      "duration_sec": 18
+    },
+    "initiatives": {
+      "primary_platforms": ["meta-feed", "reels", "youtube"],
+      "aspect": "4:5",
+      "tone": "Story-driven, credible impact, warm human voice",
+      "framework": "Before-After-Bridge",
+      "bpm": 105,
+      "duration_sec": 30
+    },
+    "companies": {
+      "primary_platforms": ["youtube", "square", "meta-feed"],
+      "aspect": "16:9",
+      "tone": "Executive clarity, UI workflow precision, ROI proof",
+      "framework": "Product-Launch",
+      "bpm": 110,
+      "duration_sec": 45
+    }
+  },
+  "verified_facts_only": [
+    "Replace this list with ONLY verified product capabilities, live URLs, and Owner-approved stats.",
+    "Never invent customer counts, discounts, ratings, or benchmarks."
+  ],
+  "pronunciation_map_path": "pronunciation-map.sample.json",
+  "campaign_bundle_default": [
+    "hero_reel_9x16",
+    "reels_cover_9x16_1x1_safe",
+    "feed_poster_4x5",
+    "linkedin_square_1x1",
+    "company_pitch_16x9"
+  ]
+}

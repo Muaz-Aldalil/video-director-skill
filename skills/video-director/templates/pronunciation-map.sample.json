@@ -1,0 +1,31 @@
+{
+  "_comment": "Sample bilingual pronunciation dictionary for `video_director.py voice-prep --pronunciation-map`. Map brand names, acronyms, and domains to exact spoken phonetic spellings.",
+  "DigAge": {
+    "en": "Dig-Age",
+    "ar": "ديج إيج"
+  },
+  "API": {
+    "en": "A-P-I",
+    "ar": "إيه بي آي"
+  },
+  "SaaS": {
+    "en": "Sass",
+    "ar": "ساس"
+  },
+  "KPI": {
+    "en": "K-P-I",
+    "ar": "كي بي آي"
+  },
+  "LUFS": {
+    "en": "luffs",
+    "ar": "لوفس"
+  },
+  "UI/UX": {
+    "en": "U-I U-X",
+    "ar": "يو آي يو إكس"
+  },
+  "example.com": {
+    "en": "example dot com",
+    "ar": "إكزامبل دوت كوم"
+  }
+}
