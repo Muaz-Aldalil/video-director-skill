@@ -4,7 +4,9 @@
 
 ---
 
-## 1. The 6 Editorial Explainer Grammars (Offline-Ready Tokens)
+## 1. The 6 Editorial Art-Direction Grammars (Design Philosophies)
+
+> **Grammars vs. Style Packs:** Use this table to choose a timeless **art-direction philosophy** for custom editorial explainers. If you want an executable token JSON + code starter (`brief-init --style <id>`), pick 1 preset from `skills/motion-style-packs/SKILL.md` instead of mixing both.
 
 Choose **ONE dominant visual grammar** per project so typography, geometry, texture, and motion physics stay coherent across all scenes:
 
@@ -44,11 +46,11 @@ export const PaperGrainOverlay: React.FC<{ opacity?: number }> = ({ opacity = 0.
 
 AI agents fail when they jump straight from a prompt into React/HTML code — the output turns into a 5-slide PowerPoint deck with linear crossfades. Enforce this deterministic gate before writing scene components:
 
-1. **Extract Real Beats (When Using a Music Track):**
+1. **Extract Real Speech & SFX Cadence (Zero-Music Policy):**
    ```powershell
-   python scripts/video_director.py audio-beats --input assets/music.mp3 --fps 30 --beats-per-scene 4 --output out/audio_beats.json
+   python scripts/video_director.py audio-beats --input assets/vo_raw.wav --mode cadence --fps 30 --output out/cadence.json
    ```
-   *(Uses `librosa` automatically if installed via `uv run --with librosa`, or falls back cleanly to zero-dependency FFmpeg PCM onset/drop detection.)*
+   *(Detects natural speech phrase boundaries, breath pauses, and emphatic SFX peaks offline via FFmpeg PCM—or use `--mode beats` when syncing to rhythmic percussive SFX. Never use music tracks per `POLICY_LOCK.md`.)*
 
 2. **Scaffold & Populate `beat_sheet.json`:**
    - Assign a distinct `shot_recipe` from `07-shot-recipe-catalog.md` to every scene.
@@ -69,7 +71,8 @@ AI agents fail when they jump straight from a prompt into React/HTML code — th
    - Consecutive duplicate `shot_recipe` or 3+ identical `camera_move` scenes
    - Hook scenes lasting `> 3.5s` or CTA holds `< 1.8s`
    - Copy density `> 12 words` on `9:16`
-   - Scene cuts drifting `> 60ms` from detected musical beats
+   - Scene cuts drifting `> 60ms` from detected cadence/speech markers
    - Unwrapped Latin/numeric BiDi tokens inside Arabic copy
+   - Silent / `sfx-only` scenes with insufficient reading time (`< 0.35s/word + 0.8s`)
 
 4. **Fix All `FAIL`s & Review `WARN`s** before writing Remotion/HTML code.

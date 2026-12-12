@@ -1,0 +1,98 @@
+{
+  "style_id": "arab-heritage-story",
+  "display_name": "Arab Heritage Story",
+  "summary": "Warm terracotta storytelling aesthetic with subtle film grain, Islamic geometric star motifs, drifting botanical sprigs, torn-paper founder portraits, and ornate calligraphy lockups.",
+  "archetype": "heritage-storytelling",
+  "engine_fit": "hybrid-plates",
+  "recommended_engines": ["remotion", "html-seek", "effectcraft"],
+  "default_aspect": "9:16",
+  "default_platform": "reels",
+  "recommended_fps": 30,
+  "recommended_bpm": 96,
+  "playbook_path": "skills/motion-style-packs/styles/arab-heritage-story.md",
+  "palette": {
+    "bg_primary": "#5C1F12",
+    "bg_secondary": "#3A1109",
+    "surface_card": "#6E2617",
+    "text_primary": "#F5E9D3",
+    "text_muted": "#D8BEA3",
+    "accent_primary": "#D4A853",
+    "accent_secondary": "#E8D5B5",
+    "hairline_border": "rgba(245,233,211,0.16)"
+  },
+  "fonts": {
+    "en_display": "Cormorant Garamond",
+    "en_body": "Plus Jakarta Sans",
+    "ar_display": "Amiri",
+    "ar_body": "IBM Plex Sans Arabic",
+    "mono": "JetBrains Mono"
+  },
+  "motion": {
+    "cut_cadence_sec": [2.0, 3.2],
+    "remotion_springs": {
+      "primary": { "damping": 24, "stiffness": 150, "mass": 1.1 },
+      "camera": { "damping": 30, "stiffness": 95, "mass": 1.2 }
+    },
+    "html_easings": {
+      "enter": "easeOutCubic",
+      "exit": "easeInCubic",
+      "pop": "easeOutBack"
+    },
+    "default_transition": "TRANS-CARD-MATCH"
+  },
+  "role_recipes": {
+    "hook": {
+      "shot_recipe": "HOOK-MASK-WIPE",
+      "camera_move": "Gentle 1.00 -> 1.05 push-in over warm parchment/terracotta frame",
+      "visual_hint": "Terracotta film-grain frame + rotating 8-point Islamic geometric star + Arabic editorial line",
+      "transition_out": "Botanical drift wipe"
+    },
+    "problem": {
+      "shot_recipe": "PROOF-QUOTE-CARD",
+      "camera_move": "Slow Ken Burns + gentle rising warm atmospheric wisps above hero plate",
+      "visual_hint": "Artisanal hero product/craft plate centered over faint geometric star with warm cream caption",
+      "transition_out": "Card-to-canvas slide"
+    },
+    "solve": {
+      "shot_recipe": "PROOF-TIMELINE-NODE",
+      "camera_move": "3-tier vertical detail reveal with subtle kashida horizontal stretch",
+      "visual_hint": "Stacked overhead craft/material detail plates flanked by clean Arabic typographic rules",
+      "transition_out": "Torn-paper portrait reveal"
+    },
+    "demo": {
+      "shot_recipe": "UI-STACK-FAN",
+      "camera_move": "Overlapping warm craft/product cards sliding gently in opposite horizontal drift",
+      "visual_hint": "2-3 rounded heritage photo cards layered over subtle geometric pattern",
+      "transition_out": "Warm parallax glide"
+    },
+    "proof": {
+      "shot_recipe": "STORY-CHAPTER-CARD",
+      "camera_move": "Slow portrait zoom inside torn-paper parchment frame + floating sprigs",
+      "visual_hint": "Torn-paper founder or origin visual framed with Islamic star + gold/cream subtitle",
+      "transition_out": "Gentle curtain wipe"
+    },
+    "comparison": {
+      "shot_recipe": "PROOF-BEFORE-AFTER",
+      "camera_move": "Vertical triptych craft panels gliding inward",
+      "visual_hint": "Three vertical pill-shaped heritage detail frames unified over terracotta grain",
+      "transition_out": "Photo mosaic slide"
+    },
+    "agitate": {
+      "shot_recipe": "STORY-MOTIF-MORPH",
+      "camera_move": "4-photo collage convergence + centered horizontal label pill",
+      "visual_hint": "Layered community/hospitality photo collage centered around a cream banner strip",
+      "transition_out": "Emblem reveal wipe"
+    },
+    "cta_endcard": {
+      "shot_recipe": "CTA-BRAND-LOCKUP",
+      "camera_move": "Ornate gold emblem scale settle 1.04 -> 1.00 + gentle corner star rotation",
+      "visual_hint": "Gold calligraphic brand emblem + 2-line cream tagline inside safe zone",
+      "transition_out": "End hold >= 2.5s"
+    }
+  },
+  "sfx_palette": ["whoosh", "ambience", "riser", "impact"],
+  "rtl_rules": [
+    "Default to dir='rtl' and traditional/clean Arabic serif-sans pairing (Amiri + IBM Plex Sans Arabic).",
+    "Use real Tatweel/Kashida characters for stretched Arabic ingredient words—never letter-spacing."
+  ]
+}

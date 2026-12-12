@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
 Purpose: Single-Take Human Audio & Pronunciation Pre-Flight Engine for /video-director.
-         Separates clean display copy from phonetic TTS scripts, applies pronunciation maps,
-         audits Arabic Tashkeel coverage and speaking pace, and generates ready-to-run
-         workflows for Gemini TTS, external Studio/ElevenLabs, and real human voice recording.
+         Separates clean display copy from phonetic TTS scripts, strips BiDi tags before
+         acronym scanning, expands currencies/percentages, audits Arabic Tashkeel coverage
+         and speaking pace, and generates ready-to-run workflows for Gemini TTS, external
+         Studio/ElevenLabs, and real human voice recording.
 Reused In: scripts/video_director.py (`voice-prep` subcommand)
 Key Entrypoints: prepare_voice_pack(), cmd_voice_prep()
 """
@@ -21,10 +22,23 @@ ARABIC_BASE_RE = re.compile(r"[\u0621-\u064A]")
 ARABIC_TASHKEEL_RE = re.compile(r"[\u064B-\u0652\u0670]")
 URL_RE = re.compile(r"(?:https?://)?(?:www\.)?([A-Za-z0-9-]+(?:\.[A-Za-z]{2,})+)(?:/[^\s]*)?")
 DOLLAR_RE = re.compile(r"\$(\d+(?:[.,]\d+)?)")
-PERCENT_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
+EURO_RE = re.compile(r"€(\d+(?:[.,]\d+)?)")
+POUND_RE = re.compile(r"£(\d+(?:[.,]\d+)?)")
+GULF_CURR_RE = re.compile(r"\b(SAR|AED|QAR|KWD|BHD|OMR)\s*(\d+(?:[.,]\d+)?)\b", re.IGNORECASE)
+PERCENT_RE = re.compile(r"([0-9\u0660-\u0669]+(?:[.,][0-9\u0660-\u0669]+)?)\s*[%٪]")
 BDI_TAG_RE = re.compile(r"</?bdi\b[^>]*>", re.IGNORECASE)
 MD_SYNTAX_RE = re.compile(r"[`*_~]+")
 LATIN_WORD_RE = re.compile(r"\b[A-Za-z][A-Za-z0-9._-]{1,}\b")
+PUNCT_ONLY_RE = re.compile(r"^[\W_]+$")
+
+CURRENCY_SPOKEN = {
+    "SAR": ("Saudi riyals", "ريال سعودي"),
+    "AED": ("dirhams", "درهم إماراتي"),
+    "QAR": ("Qatari riyals", "ريال قطري"),
+    "KWD": ("Kuwaiti dinars", "دينار كويتي"),
+    "BHD": ("Bahraini dinars", "دينار بحريني"),
+    "OMR": ("Omani rials", "ريال عماني"),
+}
 
 
 def _write_json(path: Path, data: Any) -> Path:
@@ -89,10 +103,17 @@ def _expand_spoken_traps(text: str, use_arabic_units: bool, warnings: List[str])
 
     is_ar = use_arabic_units
     out = DOLLAR_RE.sub(lambda m: f"{m.group(1)} {'دولار' if is_ar else 'dollars'}", out)
+    out = EURO_RE.sub(lambda m: f"{m.group(1)} {'يورو' if is_ar else 'euros'}", out)
+    out = POUND_RE.sub(lambda m: f"{m.group(1)} {'جنيه إسترليني' if is_ar else 'pounds'}", out)
+    out = GULF_CURR_RE.sub(
+        lambda m: f"{m.group(2)} {CURRENCY_SPOKEN[m.group(1).upper()][1 if is_ar else 0]}",
+        out,
+    )
     out = PERCENT_RE.sub(lambda m: f"{m.group(1)} {'بالمئة' if is_ar else 'percent'}", out)
+    out = re.sub(r"/mo\b", " شهرياً" if is_ar else " per month", out, flags=re.IGNORECASE)
+    out = re.sub(r"/yr\b", " سنوياً" if is_ar else " per year", out, flags=re.IGNORECASE)
     out = re.sub(r"\s*&\s*", " و " if is_ar else " and ", out)
-    if not is_ar:
-        out = re.sub(r"\b24/7\b", "twenty-four seven", out)
+    out = re.sub(r"\b24/7\b", "على مدار الساعة" if is_ar else "twenty-four seven", out)
 
     def _replace_url(match: re.Match) -> str:
         domain = match.group(1)
@@ -120,19 +141,21 @@ def prepare_voice_pack(
     if not display_script:
         raise ValueError("Input script text is empty.")
 
-    resolved_locale = _resolve_locale(display_script, locale)
-    ar_chars = len(ARABIC_CHAR_RE.findall(display_script))
-    latin_chars = len(re.findall(r"[A-Za-z]", display_script))
+    # Strip <bdi> and markdown before computing locale balance or scanning unmapped acronyms
+    clean_for_analysis = MD_SYNTAX_RE.sub("", BDI_TAG_RE.sub("", display_script))
+    resolved_locale = _resolve_locale(clean_for_analysis, locale)
+    ar_chars = len(ARABIC_CHAR_RE.findall(clean_for_analysis))
+    latin_chars = len(re.findall(r"[A-Za-z]", clean_for_analysis))
     use_arabic_units = (resolved_locale == "ar") or (
         resolved_locale == "bilingual" and ar_chars >= latin_chars
     )
     flat_map = _flatten_pronunciation_map(pronunciation_map, use_arabic_units)
     warnings: List[str] = []
 
-    tts_step1, applied = _apply_pronunciation_map(display_script, flat_map)
+    tts_step1, applied = _apply_pronunciation_map(clean_for_analysis, flat_map)
     tts_script = _expand_spoken_traps(tts_step1, use_arabic_units, warnings)
 
-    words = tts_script.split()
+    words = [w for w in tts_script.split() if not PUNCT_ONLY_RE.match(w)]
     word_count = len(words)
     wpm = 135.0 if resolved_locale in ("ar", "bilingual") else 155.0
     est_sec = round((word_count / wpm) * 60.0, 2)
@@ -148,10 +171,12 @@ def prepare_voice_pack(
         )
 
     if resolved_locale in ("ar", "bilingual"):
+        known_lower = {k.lower() for k in flat_map} | {c.lower() for c in CURRENCY_SPOKEN} | {
+            "dot", "and", "percent", "dollars", "euros", "pounds", "mo", "yr"
+        }
         unmapped_latin = [
             w for w in dict.fromkeys(LATIN_WORD_RE.findall(tts_step1))
-            if w.lower() not in {k.lower() for k in flat_map}
-            and w.lower() not in {"dot", "and", "percent", "dollars"}
+            if w.lower() not in known_lower
         ]
         if unmapped_latin:
             warnings.append(
@@ -197,7 +222,7 @@ def prepare_voice_pack(
         "single_take_rules": [
             "Generate or record the ENTIRE script in ONE continuous take (never split per scene).",
             "Keep 0.12s-0.22s natural breaths between phrases rather than zero-amplitude digital silence.",
-            "Bridge any retake patch with 30-60ms equal-power acrossfade + continuous room tone.",
+            "Bridge any retake patch with 30-60ms equal-power (qsin) acrossfade + continuous room tone.",
             "Run align-captions or transcribe on the generated audio to verify zero mispronounced words before video render.",
         ],
         "workflows": {
@@ -226,12 +251,15 @@ def _extract_text_from_beat_sheet(path: Path) -> str:
     for scene in scenes:
         vo = str(scene.get("voiceover_line") or "").strip()
         copy = str(scene.get("on_screen_copy") or "").strip()
-        chosen = vo if vo else ("" if copy.startswith("TODO:") else copy)
+        is_todo = bool(re.match(r"^\s*TODO(?:\s*\([^)]*\))?:", copy, flags=re.IGNORECASE))
+        chosen = vo if vo else ("" if is_todo else copy)
         if chosen:
+            if not re.search(r"[.!?؟،,]$", chosen):
+                chosen += "."
             lines.append(chosen)
     if not lines:
         raise ValueError("Beat sheet contains no voiceover_line or non-TODO on_screen_copy entries.")
-    return " ... ".join(lines)
+    return " ".join(lines)
 
 
 def cmd_voice_prep(args: argparse.Namespace) -> int:

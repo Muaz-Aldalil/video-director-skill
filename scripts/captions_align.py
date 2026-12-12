@@ -15,7 +15,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 
 ARABIC_RE = re.compile(r"[\u0600-\u06FF]")
@@ -24,7 +24,7 @@ SRT_TIME_RE = re.compile(
     r"(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})"
 )
 TAG_RE = re.compile(r"<[^>]+>")
-SENTENCE_END_RE = re.compile(r"[.!?؟،]$")
+SENTENCE_END_RE = re.compile(r"[.!?؟]$")
 
 
 def _write_json(path: Path, data: Any) -> Path:
@@ -89,14 +89,20 @@ def _normalize_tokens_and_pages(
             return
         page_text = "".join(t["caption"]["text"] for t in current_page_tokens).strip()
         speakers = [t["speaker"] for t in current_page_tokens if t.get("speaker")]
+        page_tokens = []
+        for idx_p, item in enumerate(current_page_tokens):
+            tok_copy = dict(item["caption"])
+            if idx_p == 0:
+                tok_copy["text"] = tok_copy["text"].lstrip()
+            page_tokens.append(tok_copy)
         pages.append(
             {
                 "page_index": len(pages) + 1,
                 "text": page_text,
-                "startMs": current_page_tokens[0]["caption"]["startMs"],
-                "endMs": current_page_tokens[-1]["caption"]["endMs"],
+                "startMs": page_tokens[0]["startMs"],
+                "endMs": page_tokens[-1]["endMs"],
                 "speaker": speakers[0] if speakers else None,
-                "tokens": [t["caption"] for t in current_page_tokens],
+                "tokens": page_tokens,
             }
         )
         current_page_tokens = []
@@ -227,22 +233,40 @@ def convert_whisperx_json(
                         }
                     )
             else:
-                # Fallback interpolation keeping available anchor timestamps
+                # Neighbor-anchored interpolation so missing word timestamps never overlap known neighbors
                 n = len(parsed_items)
-                span_start = seg_start_ms
-                span_end = max(span_start + n, seg_end_ms)
-                step = (span_end - span_start) / n
-                for i, item in enumerate(parsed_items):
-                    s_ms = (
-                        int(round(item["start"] * 1000))
-                        if item["start"] is not None
-                        else int(round(span_start + i * step))
-                    )
-                    e_ms = (
-                        int(round(item["end"] * 1000))
-                        if item["end"] is not None
-                        else int(round(span_start + (i + 1) * step))
-                    )
+                known_indices = [
+                    idx_k for idx_k, item in enumerate(parsed_items)
+                    if item["start"] is not None and item["end"] is not None
+                ]
+                resolved_ms: List[Tuple[int, int]] = [(0, 0)] * n
+                for idx_k in known_indices:
+                    s_v = int(round(parsed_items[idx_k]["start"] * 1000))
+                    e_v = max(s_v, int(round(parsed_items[idx_k]["end"] * 1000)))
+                    resolved_ms[idx_k] = (s_v, e_v)
+
+                # Fill contiguous unknown spans strictly between nearest left and right known anchors
+                i = 0
+                while i < n:
+                    if parsed_items[i]["start"] is not None and parsed_items[i]["end"] is not None:
+                        i += 1
+                        continue
+                    j = i
+                    while j < n and not (parsed_items[j]["start"] is not None and parsed_items[j]["end"] is not None):
+                        j += 1
+                    left_ms = resolved_ms[i - 1][1] if i > 0 else seg_start_ms
+                    right_ms = resolved_ms[j][0] if j < n else max(left_ms + (j - i), seg_end_ms)
+                    span_len = max(1, j - i)
+                    safe_right = max(left_ms + span_len, right_ms)
+                    step = (safe_right - left_ms) / span_len
+                    for k in range(i, j):
+                        off = k - i
+                        s_ms = int(round(left_ms + off * step))
+                        e_ms = max(s_ms, int(round(left_ms + (off + 1) * step)))
+                        resolved_ms[k] = (s_ms, e_ms)
+                    i = j
+
+                for item, (s_ms, e_ms) in zip(parsed_items, resolved_ms):
                     raw_tokens.append(
                         {
                             "raw": item["raw"],

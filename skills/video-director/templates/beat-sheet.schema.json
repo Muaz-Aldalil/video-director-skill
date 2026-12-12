@@ -1,12 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "VideoDirectorBeatSheet",
-  "description": "Canonical beat-locked scene, visual direction, copy, and audio-cue storyboard schema for /video-director.",
+  "description": "Canonical beat-locked scene, creative purpose, visual direction, copy, and zero-music audio-cue storyboard schema for /video-director.",
   "type": "object",
   "required": ["project_title", "platform", "locale", "aspect", "width", "height", "fps", "bpm", "duration_sec", "scenes"],
   "properties": {
     "project_title": { "type": "string", "minLength": 1 },
-    "format": { "type": "string", "enum": ["commercial", "reel", "launch", "talking-head", "ab-batch"] },
+    "format": {
+      "type": "string",
+      "enum": ["commercial", "reel", "launch", "talking-head", "ab-batch", "explainer", "brand-film", "motion-only"]
+    },
+    "audio_mode": { "type": "string", "enum": ["vo-sfx", "sfx-only", "silent"] },
     "platform": { "type": "string", "enum": ["reels", "tiktok", "shorts", "universal-9x16", "meta-feed", "square", "youtube"] },
     "locale": { "type": "string", "enum": ["en", "ar", "bilingual"] },
     "aspect": { "type": "string", "enum": ["9:16", "4:5", "1:1", "16:9"] },
@@ -14,7 +18,9 @@
     "height": { "type": "integer", "minimum": 360 },
     "fps": { "type": "integer", "enum": [24, 25, 30, 60] },
     "bpm": { "type": "number", "minimum": 60, "maximum": 200 },
-    "duration_sec": { "type": "number", "minimum": 3, "maximum": 300 },
+    "duration_sec": { "type": "number", "minimum": 3, "maximum": 600 },
+    "creative_concept": { "type": "string" },
+    "visual_motif": { "type": "string" },
     "style_grammar": { "type": "string" },
     "safe_zone": {
       "type": "object",
@@ -23,7 +29,9 @@
         "x": { "type": "integer" },
         "y": { "type": "integer" },
         "width": { "type": "integer" },
-        "height": { "type": "integer" }
+        "height": { "type": "integer" },
+        "x_max": { "type": "integer" },
+        "y_max": { "type": "integer" }
       }
     },
     "scenes": {
@@ -34,7 +42,13 @@
         "required": ["scene_id", "role", "start_sec", "end_sec", "start_frame", "end_frame", "visual_direction", "on_screen_copy", "transition_out"],
         "properties": {
           "scene_id": { "type": "string" },
-          "role": { "type": "string", "enum": ["hook", "problem", "agitate", "solve", "demo", "proof", "comparison", "cta_endcard"] },
+          "role": {
+            "type": "string",
+            "enum": ["hook", "problem", "agitate", "solve", "demo", "proof", "comparison", "chapter", "impact", "cta_endcard"]
+          },
+          "purpose": { "type": "string" },
+          "viewer_takeaway": { "type": "string" },
+          "focal_anchor": { "type": "string" },
           "shot_recipe": { "type": "string" },
           "style_grammar": { "type": "string" },
           "start_sec": { "type": "number", "minimum": 0 },
@@ -52,7 +66,7 @@
               "required": ["t_sec", "category", "desc"],
               "properties": {
                 "t_sec": { "type": "number" },
-                "category": { "type": "string", "enum": ["whoosh", "impact", "riser", "pop", "click", "tick", "typing", "glitch", "ambience"] },
+                "category": { "type": "string", "enum": ["whoosh", "impact", "riser", "pop", "click", "tick", "typing", "glitch", "ambience", "silence"] },
                 "desc": { "type": "string" }
               }
             }

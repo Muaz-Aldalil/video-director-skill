@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
 Purpose: Exported MP4/MOV technical & visual-slop QA gate (`qa-check`) for /video-director.
-         Verifies resolution, H.264, yuv420p, duration bounds, AAC 48kHz audio, EBU R128
-         loudness (-16 LUFS / <= -4 dBFS true peak), and FFmpeg blackdetect/freezedetect.
+         Verifies resolution, H.264, yuv420p, BT.709 color space, frame rate, duration bounds,
+         AAC 48kHz audio, EBU R128 loudness (-16 LUFS / <= -4 dBFS true peak), mono collapse,
+         and FFmpeg blackdetect/freezedetect.
 Reused In: scripts/video_director.py (`qa-check` subcommand)
 Key Entrypoints: cmd_qa_check()
 """
@@ -15,6 +16,9 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+
+ALLOWED_FPS_TOLERANCE = 0.25
 
 
 def _write_json(path: Path, data: Any) -> Path:
@@ -33,8 +37,13 @@ def _parse_fps(rate_str: str) -> float:
     return round(float(rate_str), 3)
 
 
-def _measure_ebur128(ffmpeg_bin: str, video_path: Path) -> Tuple[Optional[float], Optional[float], str]:
-    cmd = [ffmpeg_bin, "-nostats", "-i", str(video_path), "-af", "ebur128=peak=true", "-f", "null", "-"]
+def _measure_ebur128(
+    ffmpeg_bin: str, video_path: Path, mono: bool = False
+) -> Tuple[Optional[float], Optional[float], str]:
+    cmd = [ffmpeg_bin, "-nostats", "-i", str(video_path)]
+    if mono:
+        cmd.extend(["-ac", "1"])
+    cmd.extend(["-af", "ebur128=peak=true", "-f", "null", "-"])
     proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
     stderr = proc.stderr or ""
     lufs_matches = re.findall(r"^\s*I:\s*(-?\d+(?:\.\d+)?)\s*LUFS", stderr, flags=re.MULTILINE)
@@ -47,6 +56,7 @@ def _measure_ebur128(ffmpeg_bin: str, video_path: Path) -> Tuple[Optional[float]
 def _detect_visual_slop(
     ffmpeg_bin: str, video_path: Path, total_duration: float
 ) -> Tuple[List[Dict[str, float]], List[Dict[str, float]]]:
+    # pix_th=0.02 flags true black gaps without false-triggering on deliberate dark obsidian canvases (#050507/#0A0A0C)
     cmd = [
         ffmpeg_bin,
         "-hide_banner",
@@ -54,7 +64,7 @@ def _detect_visual_slop(
         "-i",
         str(video_path),
         "-vf",
-        "blackdetect=d=0.4:pix_th=0.05,freezedetect=n=-60dB:d=2.6",
+        "blackdetect=d=0.4:pix_th=0.02,freezedetect=n=-60dB:d=2.6",
         "-f",
         "null",
         "-",
@@ -109,6 +119,26 @@ def _detect_visual_slop(
     return black_segments, freeze_segments
 
 
+def _evaluate_color_space(v_stream: Dict[str, Any]) -> Tuple[str, str, Optional[str]]:
+    cs = (v_stream.get("color_space") or "").lower().strip()
+    cp = (v_stream.get("color_primaries") or "").lower().strip()
+    ct = (v_stream.get("color_transfer") or "").lower().strip()
+    actual = cs or cp or ct or "unspecified"
+    if cs == "bt709" or (not cs and cp == "bt709"):
+        return "PASS", actual, None
+    if actual in ("unspecified", "unknown"):
+        return (
+            "WARN",
+            actual,
+            "Color space metadata is unspecified; tag SDR exports with -colorspace bt709 -color_primaries bt709 -color_trc bt709.",
+        )
+    return (
+        "WARN",
+        actual,
+        f"Color space '{actual}' differs from Rec.709 SDR; convert/tag with -colorspace bt709 to avoid washed-out mobile uploads.",
+    )
+
+
 def cmd_qa_check(args: argparse.Namespace, spec: Dict[str, Any]) -> int:
     video_path = Path(args.input)
     if not video_path.is_file():
@@ -141,6 +171,8 @@ def cmd_qa_check(args: argparse.Namespace, spec: Dict[str, Any]) -> int:
     pix_fmt = (v_stream.get("pix_fmt") or "").lower()
     fps = _parse_fps(v_stream.get("avg_frame_rate") or v_stream.get("r_frame_rate") or "0/1")
     duration = float((info.get("format") or {}).get("duration") or v_stream.get("duration") or 0.0)
+    allow_silent = bool(getattr(args, "allow_silent", False))
+    strict = bool(getattr(args, "strict", False))
 
     checks: List[Dict[str, Any]] = []
     fixes: List[str] = []
@@ -172,6 +204,18 @@ def cmd_qa_check(args: argparse.Namespace, spec: Dict[str, Any]) -> int:
         "yuv420p",
         None if pix_fmt == "yuv420p" else "Re-encode with -pix_fmt yuv420p (required for iOS/Safari/Instagram).",
     )
+    cs_status, cs_actual, cs_fix = _evaluate_color_space(v_stream)
+    add_check("color_space", cs_status, cs_actual, "bt709", cs_fix)
+
+    allowed_fps = sorted(set(list(spec.get("fps_options") or [30, 60]) + [24, 25]))
+    fps_ok = any(abs(fps - target) <= ALLOWED_FPS_TOLERANCE for target in allowed_fps)
+    add_check(
+        "frame_rate",
+        "PASS" if fps_ok else "WARN",
+        fps,
+        f"one of {allowed_fps} fps",
+        None if fps_ok else f"Conform frame rate ({fps} fps) to constant 24/30/60 fps (-r 30).",
+    )
     add_check(
         "duration_bounds",
         "PASS" if (0.5 <= duration <= spec["max_duration_sec"]) else "FAIL",
@@ -182,9 +226,11 @@ def cmd_qa_check(args: argparse.Namespace, spec: Dict[str, Any]) -> int:
 
     lufs: Optional[float] = None
     true_peak: Optional[float] = None
+    mono_lufs: Optional[float] = None
     if a_stream:
         a_codec = (a_stream.get("codec_name") or "").lower()
         sample_rate = int(a_stream.get("sample_rate") or 0)
+        channels = int(a_stream.get("channels") or 1)
         add_check(
             "audio_codec",
             "PASS" if a_codec == "aac" else "WARN",
@@ -199,7 +245,7 @@ def cmd_qa_check(args: argparse.Namespace, spec: Dict[str, Any]) -> int:
             48000,
             None if sample_rate == 48000 else "Resample audio to 48000 Hz (-ar 48000).",
         )
-        lufs, true_peak, _ = _measure_ebur128(ffmpeg_bin, video_path)
+        lufs, true_peak, _ = _measure_ebur128(ffmpeg_bin, video_path, mono=False)
         if lufs is not None:
             lufs_ok = -18.0 <= lufs <= -14.0
             add_check(
@@ -212,7 +258,7 @@ def cmd_qa_check(args: argparse.Namespace, spec: Dict[str, Any]) -> int:
         if true_peak is not None:
             if true_peak > -1.0:
                 tp_status = "FAIL"
-                tp_fix = f"True peak {true_peak} dBFS exceeds -1.0 dBFS ceiling; apply limiter (alimiter=limit=0.63:level=false) and re-export."
+                tp_fix = f"True peak {true_peak} dBFS exceeds -1.0 dBFS ceiling; apply aresample=48000,alimiter=limit=0.63:level=false and re-export."
             elif true_peak > -4.0:
                 tp_status = "WARN"
                 tp_fix = f"True peak {true_peak} dBFS is above -4.0 dBFS safe target; consider alimiter=limit=0.63:level=false."
@@ -220,13 +266,25 @@ def cmd_qa_check(args: argparse.Namespace, spec: Dict[str, Any]) -> int:
                 tp_status = "PASS"
                 tp_fix = None
             add_check("true_peak_dbfs", tp_status, true_peak, "<= -4.0 dBFS (hard max -1.0)", tp_fix)
+        if channels >= 2 and lufs is not None:
+            mono_lufs, _, _ = _measure_ebur128(ffmpeg_bin, video_path, mono=True)
+            if mono_lufs is not None:
+                drop_lu = round(lufs - mono_lufs, 2)
+                mono_ok = drop_lu <= 3.0
+                add_check(
+                    "mono_collapse",
+                    "PASS" if mono_ok else "WARN",
+                    f"{mono_lufs} LUFS (delta {drop_lu:+.2f} LU)",
+                    "<= 3.0 LU drop in mono",
+                    None if mono_ok else "Severe stereo phase cancellation detected in mono collapse; center VO and narrow wide SFX.",
+                )
     else:
         add_check(
             "audio_stream",
-            "WARN",
+            "PASS" if allow_silent else "WARN",
             "none",
-            "AAC 48kHz stereo (-16 LUFS)",
-            "Video has no audio track. Run sound-effects / vocal-master pass before commercial delivery.",
+            "silent (explicit --allow-silent)" if allow_silent else "AAC 48kHz stereo (-16 LUFS)",
+            None if allow_silent else "Video has no audio track. Run sound-effects / vocal-master pass (or pass --allow-silent for mute-only delivery).",
         )
 
     black_segments, freeze_segments = _detect_visual_slop(ffmpeg_bin, video_path, duration)
@@ -242,7 +300,7 @@ def cmd_qa_check(args: argparse.Namespace, spec: Dict[str, Any]) -> int:
         "PASS" if not freeze_segments else "WARN",
         f"{len(freeze_segments)} segment(s) >= 2.6s",
         "0 frozen segments",
-        None if not freeze_segments else "Static/frozen frame(s) >= 2.6s detected (Anti-PPT violation); add Ken Burns motion or visual reset every 1.5-2.5s.",
+        None if not freeze_segments else "Static/frozen frame(s) >= 2.6s detected (Anti-PPT violation); add subtle motion or visual state changes.",
     )
 
     statuses = {c["status"] for c in checks}
@@ -259,8 +317,10 @@ def cmd_qa_check(args: argparse.Namespace, spec: Dict[str, Any]) -> int:
             "duration_sec": round(duration, 3),
             "video_codec": v_codec,
             "pix_fmt": pix_fmt,
+            "color_space": cs_actual,
             "has_audio": a_stream is not None,
             "integrated_lufs": lufs,
+            "mono_lufs": mono_lufs,
             "true_peak_dbfs": true_peak,
             "black_segments": black_segments,
             "freeze_segments": freeze_segments,
@@ -270,4 +330,6 @@ def cmd_qa_check(args: argparse.Namespace, spec: Dict[str, Any]) -> int:
     }
     out_path = _write_json(Path(args.output), report)
     print(f"QA Result: {overall} | Report written to: {out_path}")
-    return 1 if overall == "FAIL" else 0
+    if overall == "FAIL" or (strict and overall != "PASS"):
+        return 1
+    return 0

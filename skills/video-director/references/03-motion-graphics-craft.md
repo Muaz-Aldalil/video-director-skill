@@ -1,82 +1,117 @@
-# 03 — High-End Motion Graphics Craft & Anti-AI-Slop Standards
+# 03 — Motion Graphics Craft, Visual Hierarchy & Accurate UI Direction
 
-> Load this playbook BEFORE writing any Remotion React composition or HTML/Canvas motion scene. Code compiles either way — **motion craft is the difference between a \$5,000 agency commercial and generic AI slop**.
-
----
-
-## 1. The 10 Non-Negotiable Anti-AI-Slop Rules
-
-Apply EVERY rule to every composition:
-
-1. **ZERO Linear Interpolation for Motion:** Never use flat linear `interpolate()` for UI or typography movement. Use `spring()` for physical entrances/impacts and cubic-bezier easing (`Easing.bezier(0.16, 1, 0.3, 1)` expo-out) for camera pans. Always clamp: `{ extrapolateLeft: "clamp", extrapolateRight: "clamp" }`.
-2. **Multi-Property Entrances (2–3 Properties Always):** A lone `opacity: 0 → 1` fade is forbidden. Pair `opacity` + `translateY` (or `translateX`) + `scale` (or `clip-path` mask reveal).
-3. **Stagger Everything (3–6 Frame Offsets at 30fps):** Headlines, sublines, cards, list items, and badges NEVER pop in on the exact same frame. Cascade entrances by `3–6 frames` (`100–200ms`).
-4. **Exits Exist and Are Faster Than Entrances:** Entrances settle in `14–22 frames` (`0.45–0.75s`); exits snap out in `8–12 frames` (`0.25–0.40s`) with accelerating easing so momentum pushes into the next scene.
-5. **Mandatory 5-Layer Scene Depth Stack (Bottom → Top):**
-   - **Layer 1 — Living Background:** Deep tinted canvas + slow-drifting radial light mesh or faint architectural dot/line grid (never a flat dead `#000000` or `#FFFFFF` slab).
-   - **Layer 2 — Media / Depth Props:** Product UI cards, footage, ghost stacked cards, subtle parallax shapes.
-   - **Layer 3 — Hero Typography & Primary UI:** Razor-sharp focal point (only ONE focal idea per scene).
-   - **Layer 4 — Color Grade / Accent Lighting:** Subtle directional sheen, vignette, or brand glow anchored to the hero.
-   - **Layer 5 — Tactile Film Texture:** Subtle seeded film grain (`2–4%` opacity) + soft radial vignette (`12–18%` edge darkening) so digital vectors feel cinematic.
-6. **Every Still Image Moves (Ken Burns):** No static frozen PNG/JPG for > 0.5s. Apply slow continuous zoom (`1.0 → 1.07`) + slight pan (`12–24px`) or 3D tilt parallax.
-7. **Idle Elements Breathe:** Anything remaining on screen > `2.0s` gets subtle sinusoidal life (`Math.sin(frame / fps * 2.2) * 4px` float or `1.0 + 0.012 * sin(...)` scale).
-8. **All Timing Derives From `fps` (`useVideoConfig()`):** Never hardcode magic frame numbers like `45` or `90` without deriving from `Math.round(seconds * fps)`.
-9. **One Centralized Theme Token Object:** Define `THEME = { colors, fonts, springs, radii, safeZones }` in one `theme.ts` file. Never scatter magic hex colors or random easing numbers across components.
-10. **Strict Media & Visual QA:** Use `<Video>` from `@remotion/media` (Remotion v4+ standard — never raw HTML `<video>`; use `<OffthreadVideo>` only on legacy Remotion v3), embed all fonts deterministically (`@remotion/google-fonts` or base64 `@font-face`), and **inspect rendered contact-sheet frames before delivering**.
+> Load this playbook BEFORE storyboarding motion direction or writing Remotion, HTML `seek(t)`, or EffectCraft animation code. Code compiles either way—**intentional timing, spacing, hierarchy, and restraint separate studio-grade motion design from generic AI slop**.
 
 ---
 
-## 2. The 12 Animation Principles Mapped to Code (Remotion & CSS/GSAP)
+## 1. Visual Design, Composition & Hierarchy System
 
-| Motion Principle | Remotion / JS Implementation | Exact Tuning |
-| :--- | :--- | :--- |
-| **Anticipation** | Micro counter-move before launch (`scale 0.96` or `y +8px` for 3 frames before flying up) | `3–4 frames` before primary spring |
-| **Squash & Stretch** | On impact, widen X & compress Y (`scaleX: 1.18, scaleY: 0.84`), spring back to `1, 1` | Duration `~60–90ms` |
-| **Follow-Through & Overshoot** | Lower damping slightly (`damping: 12–15`) on hero slams so text/cards kiss past target and settle | Never overshoot UI tooltips (`damping: 24+`) |
-| **Slow In / Slow Out** | `Easing.bezier(0.22, 1, 0.36, 1)` (fast launch, silky landing) for entrances; `Easing.bezier(0.55, 0, 1, 0.45)` for exits | Avoid symmetric `easeInOut` for snappy ad hits |
-| **Arcs** | Move cursors and flying hero badges along quadratic Bézier curves, not straight diagonal lines | `y(t) = lerp + sin(πt) * -arcHeight` |
-| **Secondary Action** | When a button clicks, add a `1px` press dip + expanding brand ripple ring + checkmark icon morph | Offset by `2–4 frames` after click |
-| **Staging (One Idea Per Scene)** | Keep ≥ 35–45% clean breathing space; blur/dim background ghost cards (`opacity: 0.35`, `scale: 0.92`) | Max 3 colors per scene (excluding ink & white) |
-| **Timing & Rhythm** | Lock every scene boundary and hero impact to `beat_grid.json` (1/1, 1/2, or 1/4 beat divisions) | Tolerance `≤ ±33ms` (±1 frame @ 30fps) |
+Before animating a single pixel, lock frame composition so every frame works as a strong graphic poster:
+
+1. **One Focal Idea Per Beat (Visual Budget):** Maximum **1 hero object/UI widget + 1 concise display headline + optional 1 micro-kicker/badge**. If two large elements fight for attention at the same frame, dim/blur or remove one.
+2. **Intentional Negative Space (`35–45%` Breathing Room):** Empty canvas is not "wasted space"—it creates premium authority, legibility at mobile thumbnail sizes, and clear eye flow.
+3. **Typography Scale Hierarchy:** Hold strict visual separation between levels (never make subheads nearly the same size as headlines):
+   - **Display Hero (`1.0x`, `700–900` weight):** `68–104px` on `1080×1920` / `72–112px` on `1920×1080`
+   - **Supporting Subhead (`0.45–0.55x`, `500–600`):** `34–48px`
+   - **UI Labels / Captions / Kickers (`0.30–0.40x`, `500–700`):** `26–34px` minimum for legibility (never `< 24px` on 1080p!)
+4. **Color Roles & Contrast (`60 / 30 / 10`):**
+   - `60%` Primary canvas/backdrop · `30%` Neutral elevated surfaces & ink · `10%` Single brand accent reserved strictly for focal emphasis, active UI states, and CTAs.
+   - Maintain **`>= 4.5:1`** contrast (`>= 3:1` for large display type); use subtle directional scrims over photography rather than muddy gray boxes.
+   - **No Same-Color or Uniform Accent Card Borders:** Separate cards via tonal elevation, soft directional shadow, or neutral hairlines (`rgba(255,255,255,0.08)` dark / `rgba(15,23,42,0.08)` light)—never outline cards with their own fill/accent color.
+5. **Shape Language Matches Brand Tone:**
+   - Sharp rectilinear grids & hairlines -> institutional, finance, B2B precision, architecture
+   - Soft rounded capsules (`16–36px` radii) -> modern SaaS, consumer apps, friendly POS/commerce
+   - Organic paper grain, geometric ornaments, asymmetric editorial cutouts -> heritage, culture, manifesto
+
+---
+
+## 2. All 12 Animation Principles — When to Use vs. When to Avoid
+
+Do not apply every principle everywhere. Apply each principle **deliberately based on brand tone and communication purpose**:
+
+| # | Principle | Practical Motion Implementation (`fps`-Derived) | Use When | Avoid / Restraint Rule |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **Timing** | Scene & beat duration derived from `Math.round(sec * fps)`; entrances `0.45–0.70s` (`14–21f @30fps`), exits faster `0.25–0.38s` (`8–11f`) | Every scene—faster (`1.5–2.5s` beats) for Reels; calmer (`3.0–5.5s`) for 60s explainers/brand films | Never rush silent text faster than `0.35s/word + 0.8s` |
+| **2** | **Spacing & Easing** | Never flat linear for UI/type. Fast launch + silky settle `Easing.bezier(0.16, 1, 0.3, 1)` for entrances; accelerating `Easing.bezier(0.55, 0, 1, 0.45)` for exits | Every transform, scale, mask, and camera move | Linear is ONLY valid for continuous constant-speed loops (e.g., slow ticker, rotating star, progress bar) |
+| **3** | **Anticipation** | Micro counter-move (`3–4f`: `scale 0.96` or `y +8px`) before a bold jump, button press, or slam | Hero impacts, button clicks, morph launches | Skip on calm corporate/anniversary title reveals (looks jittery) |
+| **4** | **Squash & Stretch** | Brief impact deform (`scaleX: 1.14, scaleY: 0.88`, `~70ms`) springing back to `1, 1` | Playful consumer apps, bouncy icons, cartoon/Kurzgesagt explainers | **NEVER** on luxury brands, serious anniversary films, fintech, or realistic POS/SaaS UI |
+| **5** | **Follow-Through & Overlapping Action** | Offset child layers behind parent (`Card lands f14 -> Shadow settles f16 -> Inner icon f17 -> Badge f20`) | Multi-element cards, UI dashboards, grouped headlines (`3–6f` staggers) | Never stagger > 5 items individually (becomes tedious—group them) |
+| **6** | **Overshoot & Settle** | Underdamped spring (`damping: 12–15`) lets focal headline/badge kiss past target and settle cleanly | High-energy hooks, consumer popups, active caption highlights | Use critically damped (`damping: 24–28`, zero bounce) for B2B UI, tooltips, and dignified brand films |
+| **7** | **Arcs** | Move cursors, flying chips, and thrown objects along quadratic curves (`y = lerp - sin(πp) * arcH`) | Cursor paths, icon transfers, card-to-cart motion | Keep strict grids, tables, and masked line rises strictly axial (vertical/horizontal) |
+| **8** | **Secondary Action** | Supporting micro-reaction (`2–4f` after primary): button press dip + subtle ripple + checkmark draw | Click interactions, payment confirmation, milestone unlocks | Never let secondary flair compete with primary copy legibility |
+| **9** | **Staging & Visual Focus** | Dim/blur background (`opacity: 0.35`, `scale: 0.94`) while spotlighting the 1 active element | Dense UI explainers, comparisons, multi-card layouts | Avoid staging 3 equal-contrast focal widgets simultaneously |
+| **10** | **Pose-to-Pose vs. Straight-Ahead** | Lock strong key compositional "poses" (Start, Settle, Climax, End) first, then choreograph transitions between poses | **Pose-to-Pose** for 95% of motion graphics & UI; **Straight-Ahead** only for continuous organic particles/steam | Never improvise frame-by-frame without settled target keyframes |
+| **11** | **Solid Drawing (Volume & Depth)** | Keep consistent lighting direction, shadow offset, and perspective vanishing point across 2.5D/3D scenes | Multi-card 2.5D tilts, device mockups, physical product stages | Never mix opposing shadow angles or warped aspect ratios in one scene |
+| **12** | **Appeal & Silhouette Clarity** | Elements read cleanly even squinted at `200px` wide (strong silhouette, crisp icons, no visual mud) | Every hero frame, thumbnail, icon, and brand lockup | Never use raw emoji icons where crisp custom/Lucide SVGs belong |
+
+---
+
+## 3. Motion Hierarchy, Eye-Trace Continuity & Intentional Stillness
+
+1. **3-Tier Motion Hierarchy:**
+   - **Tier 1 (Focal Lead):** Moves first, largest displacement/contrast (the hero UI action, key headline, or product reveal).
+   - **Tier 2 (Supporting Info):** Enters `3–6f` after Tier 1 with subtler motion (subhead, metric label, caption).
+   - **Tier 3 (Ambient / Environment):** Barely perceptible drift (`2–4px` or `1.00 -> 1.04` slow drift) OR completely still so Tier 1 reads effortlessly.
+2. **Eye-Trace Continuity Across Cuts (Critical for 60s & Silent Ads):**
+   - Note where the viewer's eye rests at the end of Scene N (`focal_anchor`, e.g., right-side checkout button). Start Scene N+1's incoming object or motion vector from that **same spatial anchor or momentum direction** so the viewer's eye glides instead of hunting.
+3. **Intentional Stillness (Anti-Motion-Sickness Rule):**
+   - Do **NOT** bounce, float, or wiggle readable body copy, complex software screens during a user click, or dignified end-cards!
+   - Calm breathing (`1.00 -> 1.03` Ken Burns or faint ambient gradient drift) belongs on **backgrounds and photographs**—keep active text crisp and rock-steady once settled.
 
 ### Canonical Remotion `spring()` Presets (Copy Into `theme.ts`)
-
 ```ts
 export const SPRINGS = {
-  snappyUI:       { damping: 18, stiffness: 260, mass: 0.8 }, // toggles, chips, pills, badges
-  punchySlam:     { damping: 12, stiffness: 320, mass: 0.9 }, // bold headline slams (slight overshoot)
-  editorialGlide: { damping: 26, stiffness: 120, mass: 1.0 }, // smooth camera push, zero bounce
-  elasticPop:     { damping: 10, stiffness: 220, mass: 0.7 }, // active caption word / sticker pop
-  heavyHero:      { damping: 20, stiffness: 140, mass: 1.4 }, // 3D product card / dashboard reveal
+  snappyUI:       { damping: 18, stiffness: 260, mass: 0.8 }, // SaaS toggles, chips, pills, cards
+  punchySlam:     { damping: 13, stiffness: 310, mass: 0.9 }, // bold ad headlines (controlled overshoot)
+  editorialGlide: { damping: 26, stiffness: 120, mass: 1.0 }, // camera pushes, brand/anniversary films (zero bounce)
+  elasticPop:     { damping: 10, stiffness: 220, mass: 0.7 }, // playful active caption words / consumer badges
+  heavyHero:      { damping: 20, stiffness: 140, mass: 1.4 }, // 2.5D product cards, device mockups
 } as const;
 ```
+*(When mapping an underdamped spring like `punchySlam` with `interpolate()`, omit `extrapolateRight: "clamp"` on transform/scale if you want the physical overshoot, and clamp only `opacity` to `[0, 1]`.)*
 
 ---
 
-## 3. Transitions Are Objects, Not Generic Cross-Fades
+## 4. 2D vs. 2.5D vs. 3D & Layer Depth Stack
 
-Hard cuts belong on musical downbeats (and sparingly). Elevate commercials with **Object-Carried Transitions**:
-- **Accent Flood Wipe:** A thin accent bar or punctuation dot expands rapidly (`scale 1 → 45`) to flood the entire frame, becoming the next scene's background color.
-- **Zoom-Through Typography:** The hero word scales straight past the camera (`scale 1 → 14`, opacity ramps out in final 4 frames) revealing the product UI behind it.
-- **Card-to-Canvas Match Cut:** A small feature badge in Scene 2 expands smoothly into the full-frame container of Scene 3.
-- **Whip-Pan Motion Blur:** Fast horizontal/vertical slide (`8 frames`) paired with directional blur (`blur(12px)` on mid-frames only) + whoosh SFX starting 2 frames early.
+| Dimension | Best Used For | Avoid When |
+| :--- | :--- | :--- |
+| **Flat 2D Graphic Motion** | Kinetic typography, editorial explainers, crisp icons, fast silent POS graphics, charts | Trying to mimic physical studio product lighting without plates |
+| **2.5D Layered Parallax** | SaaS dashboards, tilted UI cards (`perspective(1200px) rotateY(±8deg)`), foreground/midground/background depth | Over-tilting small text (`> 14deg` degrades crispness and readability) |
+| **Real 3D (`Three.js`/EffectCraft 3D Nulls)** | Hero hardware rotation, true spatial camera fly-throughs, volumetric product showcases | Simple 2D UI demos where 3D adds render cost/complexity with zero clarity gain |
+
+### 5-Layer Scene Depth Stack (Scale to Visual Restraint)
+1. **Layer 1 — Living Canvas:** Tinted brand backdrop + subtle gradient mesh or fine architectural grid (never flat dead `#000`/`#FFF` unless deliberate stark Swiss/Apple contrast).
+2. **Layer 2 — Depth Context:** Ghost cards, motif lines, blurred backdrop plates, or spatial connectors.
+3. **Layer 3 — Hero Subject & Copy:** The 1 focal idea (crisp vector UI, product, or headline).
+4. **Layer 4 — Directional Accent Light:** Subtle sheen or focal spotlight (skip on flat editorial styles).
+5. **Layer 5 — Optional Tactile Finish:** `2–3%` SVG film grain or faint edge vignette when warmth/cinema is desired (omit on ultra-clean clinical SaaS UI if it muddies white surfaces).
 
 ---
 
-## 4. High-Converting Visual Scene Library (Shot Recipes)
+## 5. Transitions Are Objects, Not Generic Cross-Fades
 
-Pick 5–7 distinct shot types per 15–30s commercial so no two consecutive scenes look identical:
+Hard cuts work cleanly on **cadence beats, speech pauses, and rhythmic SFX hits**. For connected narrative beats, use **Object-Carried Transitions** (see full catalog in `07-shot-recipe-catalog.md`):
+- **Accent Flood Wipe:** Focal bar/dot scales up to become the next scene's background.
+- **Zoom-Through Typography / Portal:** Camera dives through a hero word or UI frame into the next scene.
+- **Card-to-Canvas Match Cut:** A small UI card or milestone node expands into the full canvas of the next scene.
+- **Directional Whip-Pan:** Fast `8-frame` lateral slide with mid-frame blur + `-2f` pre-cut whoosh SFX.
+- **Unifying Motif Carry:** A timeline line, scan beam, or icon physically persists across the cut to anchor continuity.
 
-1. **Brand / Hook Slam:** Oversized grotesk display type (`800–900` weight), masked line-by-line reveal on 1/8 beats, small tracked mono kicker above (`INTRODUCING — 2026`).
-2. **Kinetic Value Triplet:** 3 punchy phrases (2 beats each) cycling hard across 3 contrasting backgrounds (Ink → Cream → Brand Accent) on the beat.
-3. **3D Floating UI Micro-Moment:** Rebuilt clean vector UI card tilted slightly (`perspective(1200px) rotateY(-8deg) rotateX(4deg)`), two ghost depth cards behind it, realistic cursor glide → click dip → progress fill → `Done ✓` toast.
-4. **Proof / Metric Count-Up:** Only with real verified numbers (`lerp` formatted with tabular numerals `font-variant-numeric: tabular-nums`), paired with rising staggered bars or glowing trend line.
-5. **Split-Screen Comparison:** Clean dividing rule with `"OLD WAY"` desaturated vs. `"NEW WAY"` vibrant brand accent, live race animation.
-6. **End-Card Lockup (Hold ≥ 2.0s):** Crisp logo/wordmark + accent mark + concise tagline + clean CTA pill/URL + hairline rule.
+---
+
+## 6. Accurate Software, App & POS UI Representation Craft
+
+Real screenshots of `12px` software interfaces fail in video—they look blurry, cluttered, and unreadable. Use **Faithful UI Abstraction (Hero-Widget Isolation)**:
+1. **Preserve Authentic Brand & Structure:** Keep real brand colors, real icon language, real layout geometry, and accurate real-world workflow steps (never invent fake features or impossible buttons).
+2. **Strip Peripheral Noise:** Remove cluttered secondary navbars, tiny footer metadata, and placeholder lorem ipsum so the viewer focuses 100% on the active workflow panel.
+3. **Rebuild in Crisp Vector / HTML / React (Never Blurry Raster Zooms):** Render UI components cleanly at native `1080p`/`4K` scale with legible `26–36px` labels and `tabular-nums` on every price, total, or metric.
+4. **Choreograph Realistic Interaction Cycles:** Show **Context (1.0x) -> Macro Push-In (1.35–1.55x) -> Arc Cursor Hover -> 3f Click Dip -> Authentic State Feedback (check/badge/toast/counter update) -> Pull-Back to System Payoff**.
+5. **Strict Media & Code Hygiene:** Centralize all tokens in one `theme.ts`, derive all timings from `fps`, use `<Video>` from `@remotion/media` (Remotion v4+), embed all fonts deterministically, and inspect rendered contact sheets before delivery.
 
 ### Banned Visual Clichés
-- Neon purple/cyan glow slapped onto every element
-- Emoji icons replacing real crisp vector icons (`lucide-react` / custom SVG)
-- Rainbow gradients or > 3 colors in a single scene
-- Tiny unreadable body paragraphs (`< 28px` on 1080p)
-- Generic PowerPoint fade-in-fade-out slides
+- Linear opacity-only slides & simultaneous un-staggered pop-ins
+- Neon glow slapped onto every border/element; rainbow gradients; `> 3` competing colors per scene
+- Emoji icons replacing crisp vector iconography; tiny unreadable UI/body text (`< 24px` at 1080p)
+- Same-color or uniform saturated accent borders around cards
+- Repetitive shot types on consecutive scenes (pick distinct cards from `07-shot-recipe-catalog.md`)

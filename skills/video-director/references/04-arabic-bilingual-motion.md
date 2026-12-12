@@ -18,7 +18,10 @@ Arabic is a cursive contextual-joining script (`م + ر + ح + ب + ا` renders 
      ```tsx
      // Reveals Arabic cleanly from Right to Left without ever breaking ligatures
      const progress = spring({ frame, fps, config: SPRINGS.editorialGlide });
-     const leftClip = interpolate(progress, [0, 1], [100, 0], { extrapolateRight: "clamp" });
+     const leftClip = interpolate(progress, [0, 1], [100, 0], {
+       extrapolateLeft: "clamp",
+       extrapolateRight: "clamp",
+     });
      <div dir="rtl" style={{ clipPath: `inset(0 0 0 ${leftClip}%)` }}>
        إطلاق أسرع بعشر مرات
      </div>
@@ -47,7 +50,8 @@ Headless Chromium/Playwright falls back silently to ugly system Arial/Tahoma if 
 
 Arabic commercials constantly mix Arabic copy with English brand names, URLs, promo codes, percentages, and prices (`$49`, `50%`, `SAR 199`, `DigAge`, `+312%`).
 
-- Set **`dir="rtl"`** on the Arabic root container (or scene wrapper) and **`unicode-bidi: plaintext`** on dynamic text blocks.
+- Set **`dir="rtl"`** and `lang="ar"` on the Arabic root container (or scene wrapper) and **`unicode-bidi: plaintext`** on dynamic text blocks.
+- **`inline-block` Word-Caption Trap:** Words wrapped in `display: inline-block` (for per-word scale/translate) become neutral to the BiDi algorithm—if the parent container lacks `dir="rtl"`, Arabic sentences render **backwards left-to-right** even though each word looks intact! When direction is dynamic from props, check majority RTL words (`words.filter(w => /[\u0600-\u06FF]/.test(w)).length > words.length / 2`) rather than only checking the first letter (since Arabic copy often opens with a Latin brand name).
 - **Wrap every embedded Latin brand, URL, promo code, phone number, or currency/percentage expression in `<bdi dir="ltr">...</bdi>`:**
   ```tsx
   <p dir="rtl" style={{ fontFamily: "Cairo, sans-serif", letterSpacing: 0 }}>
@@ -78,7 +82,7 @@ Eye tracking in Arabic flows **Right → Left**. Motion direction MUST respect r
 
 ## 5. Bilingual (AR + EN) Isolation & Dual-Caption Stacking
 
-- **Zero Cross-Locale Leakage:** When producing separate Arabic (`/ar`) and English (`/en`) ad variants from the same CSV batch (`ab-matrix`), ensure **every UI label, button, toast, HUD tag (`مشهد ٠٢ / ٠٦` vs. `SCENE 02 / 06`), brand tagline, and CTA** matches the row's `locale`. Never leave `"Done ✓"` or `"Shop Now"` untranslated inside an Arabic commercial unless it's an intentional brand mark.
+- **Zero Cross-Locale Leakage:** When producing separate Arabic (`/ar`) and English (`/en`) ad variants from the same CSV batch (`ab-matrix`), ensure **every UI label, button, toast, HUD tag (`مشهد 02 / 06` vs. `SCENE 02 / 06`—matching your locked numeral system), brand tagline, and CTA** matches the row's `locale`. Never leave `"Done ✓"` or `"Shop Now"` untranslated inside an Arabic commercial unless it's an intentional brand mark.
 - **Dual-Subtitle Layout (When One Video Shows Both AR + EN):**
   - Place inside the Universal 9:16 Safe Box (`y: 1120px – 1400px`).
   - **Primary Language (larger, `54–62px`, bold, active-word accent)** on top.

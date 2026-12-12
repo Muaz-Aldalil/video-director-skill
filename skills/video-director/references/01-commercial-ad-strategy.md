@@ -1,87 +1,108 @@
-# 01 — Commercial & Performance Advertising Strategy
+# 01 — Creative Strategy, Narrative Structures & Production Storyboarding
 
-> Load this playbook when scripting, briefing, or reviewing paid video ads, launch commercials, Reels/TikTok promos, or conversion-focused video campaigns.
-
----
-
-## 1. The Performance Creative Brief (Not a Loose Brand Brief)
-
-Classic agency briefs center on one vague tagline. Performance commercial briefs center on a **falsifiable creative hypothesis** because paid creative is an iterative testing system (across large Meta spend benchmarks, only ~5% of ad creatives become scalable winners — disciplined hypothesis diversity beats guessing).
-
-Every brief MUST lock these 6 fields before scripting:
-1. **Single Primary KPI:** Choose ONE (`3-Second Thumbstop Rate`, `Hold Rate / ThruPlay`, `Outbound CTR`, `Signup/Lead CPA`, or `Purchase ROAS`).
-2. **Exact Schwartz Awareness Level (Pick ONE — "Everyone" is invalid):**
-   - **Unaware:** Doesn't know they have a problem → Lead with a surprising pattern interrupt, story, or relatable daily friction.
-   - **Problem-Aware:** Feels the pain, doesn't know solutions → Lead with sharp pain agitation (`PAS`) and visible frustration.
-   - **Solution-Aware:** Knows category exists, comparing approaches → Lead with **Us vs. Them** differentiation or mechanism reveal.
-   - **Product-Aware:** Knows your product, hesitating → Lead with **proof**, objection handling, live demo, or risk reversal.
-   - **Most-Aware:** Ready to buy → Lead immediately with the **offer, deadline, or launch reveal**.
-3. **Core Messaging Angle:** One pain, desire, or enemy per video. Never cram 5 value propositions into a 15-second Reel.
-4. **Message-Match Chain (`Hook → Body → CTA → Landing Page`):** The promise made in seconds `0.0–3.0` MUST be resolved visually in the body and echoed verbatim on the CTA & destination page.
-5. **Verified Proof Assets Only:** Only real numbers, real UI screens, real customer quotes supplied by the Owner or live website.
-6. **Compliance & Claim Substantiation:** Flag medical, financial, income, or before/after claims for Owner approval before rendering.
+> Load this playbook when turning a brief into a **creative concept, narrative arc, timed script, and production-ready storyboard** across short-form ads, 60-second commercials, motion-only spots, brand/anniversary films, or software explainers.
 
 ---
 
-## 2. The 6 Battle-Tested Commercial Video Structures
+## 1. Strategic Foundation (Lock Before Scripting)
 
-### A. PAS — Problem · Agitate · Solve *(Best for 15–30s Paid Reels/TikTok)*
-- `0.0–2.5s` **Hook (Problem):** Name or visually show the exact painful moment.
-- `2.5–6.0s` **Agitate:** Quantify wasted time/money/stress (show the messy "old way").
-- `6.0–12.0s` **Solve (Product Hero):** Crisp transformation/demo of your product fixing it in 1–2 steps.
-- `12.0–15.0s` **Proof + CTA:** Concrete outcome + single unmistakable call to action.
-
-### B. AIDA — Attention · Interest · Desire · Action *(Best for 20–45s Brand/DTC Commercials)*
-- `0–3s` **Attention:** High-contrast visual shock, bold kinetic slam, or unexpected statement.
-- `3–10s` **Interest:** Show the unique mechanism ("how it actually works").
-- `10–20s` **Desire:** Lifestyle/workflow payoff, crisp product close-ups, real outcomes.
-- `20–25s` **Action:** Brand lockup + offer/URL + urgency (only if real).
-
-### C. Native UGC / Creator-Style Ad *(Best for Cold Meta & TikTok Acquisition)*
-- Feels native to the feed (not an over-produced TV commercial).
-- `0–2.5s` Talking-head or POV hand-held visual hook + bold native-style caption (`"I wasted 6 months until I tried..."`).
-- `2.5–12s` Fast jump-cuts (silences stripped via `ffmpeg-skill`), interspersed with crisp 2–3s product UI/B-roll cutaways (`motion-broll`).
-- `12–20s` Direct demonstration of the "aha moment" + casual recommendation CTA.
-
-### D. Before → After → Bridge *(Best for Visual Products, SaaS & Services)*
-- `0–3s` **Before:** Split-screen or red-tinted chaos state (slow, cluttered, manual).
-- `3–7s` **After:** Clean, fast, calm result state (the dream outcome shown immediately).
-- `7–13s` **Bridge:** Reveal the product as the exact bridge connecting Before to After.
-- `13–15s` **CTA:** Brand lockup + action.
-
-### E. Product Launch / Hype Hero Film *(Best for 12–20s Launch Stings & Showreels)*
-- Beat-locked (`120–132 BPM`) visual showcase: Spark Open → Brand Slam → Kinetic Value Triplet → Signature 3D/Particle Visual → Live UI Micro-Moment → End Card (`explainer-high-energy` or `remotion-best-practices`).
-
-### F. Us vs. Them / Comparison Split *(Best for Solution-Aware Retargeting)*
-- Dual vertical split (`Top = Old Way` vs. `Bottom = Your Product` on 9:16; Left vs. Right on 16:9).
-- Animate a live side-by-side race (timer counting up on old way while your product hits `Done ✓` in 2 seconds).
+Every video—whether 15s or 90s—must lock 6 verified inputs before drafting scenes:
+1. **Single Primary Objective / KPI:** Pick ONE (`3s Thumbstop`, `ThruPlay / Hold`, `Demo / Lead Inquiry`, `Direct Conversion`, `Product Understanding`, or `Brand Trust & Pride`).
+2. **Audience Awareness Level:** *Unaware* (lead with friction/story) · *Problem-Aware* (agitate daily pain) · *Solution-Aware* (show superior mechanism) · *Product-Aware* (prove trust/demo) · *Most-Aware* (offer/launch).
+3. **One Core Promise:** Never cram 5 unrelated value propositions into one spot. Every scene supports the same central argument.
+4. **Unifying Visual Motif:** One recurring graphic element, camera behavior, or material language that binds the entire film together.
+5. **Audio Mode (`POLICY_LOCK.md`):** Explicitly declare `vo-sfx` (single-take VO + non-musical SFX), `sfx-only` (motion graphics + non-musical SFX + silence; **zero VO, zero music**), or `silent` (mute-first).
+6. **Verified Brand Facts Only:** Zero invented numbers, ratings, testimonials, awards, or discounts. Flag regulated claims (medical/financial/ROI) for Owner approval.
 
 ---
 
-## 3. Scroll-Stop Hook Engineering (Seconds 0.0–3.0)
+## 2. Narrative Structures by Video Type (Choose the Right Arc)
 
-In vertical social feeds, viewers decide in **< 1.5 seconds** whether to swipe. Every commercial or Reel needs a **3-Channel Synchronized Hook** (Visual + On-Screen Text + Audio):
+### A. Short-Form Paid Ads (12–30s Reels / TikTok / Shorts)
+- **PAS (Problem -> Agitate -> Solve -> CTA):** `0–2.5s` name exact pain -> `2.5–6s` visualize messy old way -> `6–12s` crisp 1–2 step product fix -> `12–15s` verified proof + CTA.
+- **Before -> After -> Bridge:** `0–3s` cluttered/slow chaos -> `3–7s` calm desired outcome -> `7–13s` product as the bridge -> `13–15s` brand lockup.
+- **Us vs. Them Split:** Live visual race (Old Way stalled vs. Your Product hitting `Done ✓`).
+- **Native UGC / Creator Ad:** Hand-held hook (`0–2.5s`) -> tight silence-trimmed explanation + 2–3s UI/B-roll cutaways -> direct proof + single CTA.
+- **Hype Launch Sting (12–20s):** High-velocity beat-locked reveal (Spark -> Brand Slam -> Value Triplet -> Hero Micro-Moment -> End Card).
 
-| Hook Archetype | Visual Execution (0.0–1.5s) | On-Screen Text Pattern | Audio Cue |
+### B. 60-Second Commercial Arc (B2B / POS / Retail / Service)
+*Designed for sustained persuasion without exhausting the viewer with 15s-Reel frenzy:*
+- **`0–5s` Hook (Recognizable Operational Pain):** Open in-media-res on the exact friction moment (e.g., long checkout queue, manual ledger error, disconnected inventory). Readable on mute within 1.5s.
+- **`5–15s` Escalation (Cost of Status Quo):** Visualize what that friction costs—lost minutes, blind numbers, stressed staff—using sharp visual contrast rather than talking-head lecturing.
+- **`15–35s` Hero Product Reveal & Core Mechanism (2–3 Concrete Pillars Max):** Introduce the product as a relief shift (color/lighting/order shift). Demonstrate **how it works in 2–3 clean beats** (e.g., `1-Tap Checkout -> Auto-Sync Inventory -> Instant Daily Profit View`).
+- **`35–50s` Real-World Business Proof & Scale:** Show authentic business impact (verified outcomes, multi-branch/device coherence, staff ease—never fake metrics).
+- **`50–60s` Resolution & Actionable End Card:** Calm emotional payoff -> unmistakable single CTA + logo + URL/contact (hold final lockup **3.0–4.0s** on 60s spots).
+
+### C. Motion-Only / SFX-Only Commercial (Zero VO, Zero Music — 30–60s)
+*When narration and music are both forbidden, **visual cause-and-effect + kinetic typography + tactile SFX** carry 100% of communication:*
+- **Visual-First Grammar:** Never write "narration-style" sentences as floating text slides. Alternate **Short Headline Beats (`2–5 words`)** with **Self-Explanatory Visual Action (`Action -> Reaction -> Outcome`)** (e.g., barcode scan flash -> cart updates -> tap card -> green check -> inventory number ticks down).
+- **Mandatory Silent Reading-Time Budget:** Every beat displaying text MUST stay legible for at least:
+  `min_hold_sec = (word_count * 0.35) + 0.8` (e.g., a 6-word headline needs `>= 2.9s` legible settle time, excluding entry/exit wipes).
+- **60s Silent Structure (`8–12` Deliberate Beats, `3.5–6.0s` each with internal micro-beats every `1.5–2.0s`):**
+  1. `0–4s` **Visual Pattern Interrupt + Bold 3-Word Hook** (crisp impact SFX)
+  2. `4–12s` **Visualized Pain Loop** (red/stalled friction graphic -> rhythmic error clicks)
+  3. `12–16s` **Clean Sweep Pivot** (object-carried wipe resets chaos into calm order)
+  4. `16–40s` **3 Visual Cause-and-Effect Proof Modules** (`~8s` each: `2-word title` -> animated UI/device action -> clear outcome badge + tactile diegetic SFX)
+  5. `40–52s` **System Cohesion Pull-Out** (camera pulls back to show all 3 modules working as one unified ecosystem)
+  6. `52–60s` **Hero Brand Lockup + Single Visual CTA** (hold `>= 3.5s` clean)
+- **Word Budget Cap:** Keep total copy across a 60s motion-only spot to **55–85 words total** so the viewer never feels like they are reading a document.
+
+### D. Brand / Company Anniversary & Milestone Film (45–90s)
+*Prevents the #1 failure mode—turning an anniversary into a cold, disconnected list of animated text stats:*
+- **Rule of Narrative Cohesion:** Establish **ONE unifying metaphor and visual thread** (e.g., a continuous horizontal timeline beam, an evolving geometric grid, or a single spark branching into systems) that physically carries the camera from Chapter 1 to Finale.
+- **5-Chapter Story Arc:**
+  1. **Origin Spark (`0–10s`):** Why Day 1 started—the human conviction or gap in the market, not just `"Happy 1st Anniversary!"`.
+  2. **Building the Foundation (`10–25s`):** Early discipline, first breakthrough, how the vision took real shape.
+  3. **The Living Ecosystem (`25–45s`):** Present products, systems, and milestones **as chapters of one connected solution** (each product enters from the previous one via a shared motif/connector—never random hard cuts to unrelated cards).
+  4. **Human & Customer Impact (`45–62s`):** Shift from "what we built" to **who it served** (verified customer outcomes, real usage moments, gratitude).
+  5. **Year Two Horizon (`62–75s`):** Camera pulls back to reveal Year 1 complete as the launchpad for what comes next -> dignified brand emblem + `"Year 1"` lockup (hold `>= 3.5s`, zero frantic bounce).
+
+### E. Software / Product Workflow Explainer (45–90s)
+- **Context -> Map -> Live Walkthrough -> Payoff:**
+  1. `0–6s` **Pain Hook:** Name the broken workflow visually (scattered tabs, manual entry, error warning).
+  2. `6–12s` **Spatial Orientation:** Reveal the clean product workspace at 100% clarity—one calm frame establishing what the software IS.
+  3. `12–42s` **3-Step Live UI Walkthrough (`Input -> Action -> Automated Result`):** Camera pushes cleanly (`scale 1.0 -> 1.45`) into one isolated hero widget per step (cursor arc -> click -> real state feedback -> outcome). Strip irrelevant sidebar clutter (`03` Section 6).
+  4. `42–52s` **Zoom-Out Outcome:** Pull back to show the full dashboard/workflow updated end-to-end.
+  5. `52–60s` **Brand Lockup + Single Action CTA** (URL / Book Demo / Try Free—only if verified).
+
+---
+
+## 3. Scroll-Stop Hook Engineering (Opening Window)
+
+Every video needs a **3-Channel Synchronized Hook** (Visual Motion + Readable Copy + Audio/SFX Cue) that works **even on mute**:
+
+| Hook Archetype | Visual Execution | Copy Pattern (`<= 7 words`) | Non-Musical Audio Cue |
 | :--- | :--- | :--- | :--- |
-| **1. Proof-First** | Show the finished result / jaw-dropping UI transformation at `t=0.0s` | `"Built in 90 seconds."` / `"تم التصميم في ٩٠ ثانية"` | Low impact boom + sub drop |
-| **2. Pattern Interrupt** | High-velocity kinetic shape flood, whip-pan, or unexpected color inversion | `"Stop using spreadsheets for..."` | Filtered riser → sharp hit |
-| **3. Direct Callout** | Clean bold typography directly naming the ICP inside safe center | `"Agency owners:"` / `"لأصحاب المتاجر الإلكترونية:"` | Crisp pop / click |
-| **4. Split Contrast** | Red/desaturated "old way" vs. crisp brand-colored "new way" | `"Before vs. After"` | Whoosh wipe |
-| **5. Curiosity Gap** | Blurred/masked reveal or zoomed-in mystery UI about to complete | `"The 1 setting cutting ad spend in half"` | Subtle riser |
-| **6. Text-Behind-Subject** | SAM 2 (`object-separation`) puts giant kinetic headline *behind* speaker/product | 2–3 huge display words | Punchy beat hit |
+| **1. Proof-First** | Show finished result/transformation at `t=0.0s` | `"Checkout finished in 2 seconds."` / `"إتمام البيع خلال ثانيتين"` | Low sub impact + crisp confirm chime |
+| **2. Friction Mirror** | Visibly stalled workflow / messy queue / red warning | `"Still closing daily books by hand?"` | Sharp error tick -> clean sweep whoosh |
+| **3. Direct Callout** | Clean bold headline naming ICP in safe center | `"Store owners:"` / `"لأصحاب المتاجر:"` | Tactile pop / click |
+| **4. Split Contrast** | Desaturated "Old Way" vs. crisp brand "New Way" | `"Manual chaos vs. one tap."` | Directional whip whoosh |
+| **5. Unifying Motif Open** | Signature line/shape draws directly into the hero object | `"One year. Built with purpose."` | Filtered air swell -> gentle settle thud |
 
-### Hook Quality Scoring Rubric (Score ≥ 4/5 Before Rendering)
-- [ ] **Frame 0 Readable on Mute?** If muted in a feed, does the viewer instantly grasp the topic at `t=0.5s`?
-- [ ] **≤ 7 Words on Hook Screen?** Short, punchy display copy — never a full paragraph.
-- [ ] **Motion Already Happening at `t=0.0s`?** Never start on a static blank frame or slow 1.5s fade-in from black.
-- [ ] **Inside Platform Safe Zone?** Zero overlap with top camera bar or bottom captions.
-- [ ] **100% Honest?** Zero fabricated metrics, fake star ratings, fake countdowns, or unverified claims.
+### Hook Rubric (Must Score >= 4/5 Before Storyboard Lock)
+- [ ] Readable on mute by `t=1.0s`?
+- [ ] `<= 7` words on screen?
+- [ ] Visual motion alive at `t=0.0s` (no slow fade-in from black)?
+- [ ] Inside platform safe box with `>= 35%` clean negative space?
+- [ ] 100% honest (zero fabricated stats, fake urgency, or unapproved offers)?
 
 ---
 
-## 4. CTA & Conversion Discipline
+## 4. Every Scene Must Earn Its Place (Production Storyboard Format)
 
-- **One Action Only:** Never ask viewers to "like, comment, follow, visit our site, AND download the app." Pick ONE primary CTA.
-- **Hold the End Card 2.0–2.5s:** Viewers need ≥ 2 full seconds to read a brand name + URL/offer without squinting.
-- **No Unsupplied Offers:** Never invent `"Free"`, `"50% OFF"`, or `"Limited Time"` unless explicitly stated in the Owner's brief or live website. If no offer is given, end cleanly on **Brand Name + Tagline + URL**.
+Reject any filler scene that only repeats the previous beat. Every storyboard MUST use this production-executable structure (also mirrored in `beat_sheet.json`):
+
+```markdown
+### Creative Direction Lock
+- **Objective & Audience:** <1 line>
+- **Creative Concept & Visual Motif:** <central idea + recurring visual anchor>
+- **Narrative Structure & Audio Mode:** <e.g., 60s Commercial | vo-sfx or sfx-only>
+- **Visual System:** <palette roles, typography hierarchy, restraint level, engine>
+
+### Scene-by-Scene Production Storyboard
+| Scene | Time / Dur | Purpose & Viewer Takeaway | Visual Composition & Focal Anchor | Motion & Camera Direction | On-Screen Copy (Reading Time) | VO / Non-Musical SFX | Exit Transition & Eye-Trace |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **S01** | `0.0–4.0s` (`4.0s`) | Establish checkout friction; viewer feels time lost | Center-left POS queue icons over neutral slate; 40% open space | `1.04->1.00` slow push; icons stagger `4f`; red delay pulse | `"Queues cost sales."` (3w -> `1.85s` min) | VO: "..." / SFX: `0.0s` subtle tap, `2.2s` muted error tick | Horizontal card wipe right->left carrying eye to POS screen |
+```
+
+- **CTA Discipline:** One primary action only. Hold the final end card **`>= 2.0s`** on 15–30s Reels and **`>= 3.0–4.0s`** on 45–90s commercials/explainers/brand films. Never invent discounts or deadlines.

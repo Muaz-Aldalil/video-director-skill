@@ -49,3 +49,4 @@ Before handing off any generated image or cover frame:
 - [ ] Confirm zero garbled AI text, extra fingers/artifacts, or warped product labels.
 - [ ] For **Reels Covers**, verify readability both at full `9:16` AND cropped to center `1:1` (`1080 × 1080`).
 - [ ] For **YouTube Thumbnails**, zoom out to tiny mobile size (`~200px` wide) and confirm instant 1-second clarity and zero collision with the bottom-right duration pill.
+- [ ] Confirm cards/containers do NOT use same-color borders (matching the card's fill/accent) or uniform saturated accent outlines — separate surfaces using tonal contrast, soft shadow, or subtle neutral hairlines.

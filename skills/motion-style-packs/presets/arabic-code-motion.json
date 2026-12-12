@@ -1,0 +1,98 @@
+{
+  "style_id": "arabic-code-motion",
+  "display_name": "Arabic Code Motion",
+  "summary": "Warm alabaster minimalist Arabic explainer aesthetic with crisp charcoal sans-serif, orange accent highlights, animated wireframe UI metaphors, live code-to-player sync, and Arabic-Indic counters.",
+  "archetype": "code-driven-arabic-explainer",
+  "engine_fit": "pure-code",
+  "recommended_engines": ["html-seek", "remotion", "effectcraft"],
+  "default_aspect": "9:16",
+  "default_platform": "reels",
+  "recommended_fps": 30,
+  "recommended_bpm": 116,
+  "playbook_path": "skills/motion-style-packs/styles/arabic-code-motion.md",
+  "palette": {
+    "bg_primary": "#FAF6F0",
+    "bg_secondary": "#F2ECE1",
+    "surface_card": "#FFFFFF",
+    "text_primary": "#1E1F24",
+    "text_muted": "#727580",
+    "accent_primary": "#EB6B26",
+    "accent_secondary": "#181A20",
+    "hairline_border": "rgba(15,23,42,0.08)"
+  },
+  "fonts": {
+    "en_display": "Plus Jakarta Sans",
+    "en_body": "Inter",
+    "ar_display": "Cairo",
+    "ar_body": "IBM Plex Sans Arabic",
+    "mono": "JetBrains Mono"
+  },
+  "motion": {
+    "cut_cadence_sec": [1.5, 2.5],
+    "remotion_springs": {
+      "primary": { "damping": 20, "stiffness": 240, "mass": 0.9 },
+      "camera": { "damping": 26, "stiffness": 125, "mass": 1.0 }
+    },
+    "html_easings": {
+      "enter": "easeOutCubic",
+      "exit": "easeInCubic",
+      "pop": "easeOutBack"
+    },
+    "default_transition": "TRANS-CARD-MATCH"
+  },
+  "role_recipes": {
+    "hook": {
+      "shot_recipe": "HOOK-MASK-WIPE",
+      "camera_move": "Clean central player-card pop -> title reveal with orange keyword underline",
+      "visual_hint": "Alabaster canvas + faint geometric corner arcs + white rounded audio/motion player card",
+      "transition_out": "Card-to-canvas slide"
+    },
+    "problem": {
+      "shot_recipe": "HOOK-KINETIC-TRIPLET",
+      "camera_move": "3 rapid beats: crossed-out legacy app wireframe -> scrubbing timeline tracks -> creator chip",
+      "visual_hint": "Clean white UI metaphor cards with orange accent pills and smooth vector strike-through",
+      "transition_out": "Card match morph into prompt input"
+    },
+    "solve": {
+      "shot_recipe": "UI-CURSOR-CLICK",
+      "camera_move": "Prompt card pops -> progressive Arabic text typing -> accent send button click",
+      "visual_hint": "Minimalist prompt card with live Arabic prompt typing and circular orange submit arrow",
+      "transition_out": "Morph into miniature scene card"
+    },
+    "demo": {
+      "shot_recipe": "UI-25D-FLOAT",
+      "camera_move": "Dark logic/code card slides top while live mini-preview scrubs in sync below",
+      "visual_hint": "Top dark structured logic window + bottom live visual preview reacting in lockstep",
+      "transition_out": "Mini-preview expands to full safe-zone frame"
+    },
+    "proof": {
+      "shot_recipe": "PROOF-COUNTER-BAR",
+      "camera_move": "Framed showcase card cycling proof metrics -> clean counter count-up -> staggered icon track",
+      "visual_hint": "Clean bordered showcase stage demonstrating kinetic headlines, tabular counter, and icon track",
+      "transition_out": "Stage shrink whip-pan"
+    },
+    "comparison": {
+      "shot_recipe": "PROOF-TIMELINE-NODE",
+      "camera_move": "Horizontal timeline progress dot gliding across 4 staggered icon tiles",
+      "visual_hint": "4 rounded square icon tiles connected along an orange milestone track",
+      "transition_out": "Clean slide up"
+    },
+    "agitate": {
+      "shot_recipe": "HOOK-SLAM",
+      "camera_move": "Crisp orange underline draw + curved dotted SVG path following active text",
+      "visual_hint": "High-readability charcoal + orange Arabic typography over warm alabaster",
+      "transition_out": "Card match"
+    },
+    "cta_endcard": {
+      "shot_recipe": "CTA-BRAND-LOCKUP",
+      "camera_move": "Interactive social profile card: follow click -> keyword comment -> instant DM resource chips",
+      "visual_hint": "Social follow + comment-to-DM interactive card, then crisp closing player emblem",
+      "transition_out": "End hold >= 2.0s"
+    }
+  },
+  "sfx_palette": ["pop", "click", "typing", "whoosh"],
+  "rtl_rules": [
+    "Always convert dynamic counters with toArabic(n) when copy is Arabic, or wrap Latin code/numerals in <bdi dir='ltr'>.",
+    "Never split Arabic strings char-by-char during typing animations—reveal by word or clip-path width."
+  ]
+}

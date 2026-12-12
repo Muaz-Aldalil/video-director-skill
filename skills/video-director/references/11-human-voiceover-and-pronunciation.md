@@ -45,7 +45,7 @@ Inspect `out/voice_pack/voice_pack.json`:
    gemini-api tts -f out/voice_pack/tts_script.txt -m gemini-3.8-flash-tts --voice Kore --out out/vo_raw.wav
    ```
    *(Pre-pend or pass the `acting_direction` from `voice_pack.json`: close-mic warm studio tone, conversational pacing, natural breath pauses.)*
-2. Master with `vocal-master` (`--music` optional) to lock `-16 LUFS` & smooth dynamic warmth.
+2. Master with `vocal-master` (Zero-Music Policy enforced — voiceover + room tone only) to lock `-16 LUFS` & smooth dynamic warmth.
 
 ### Workflow B — Real Human Voice First *(Highest Trust & Conversion)*
 1. Record in one continuous take (`~15cm` off-axis, include 3 seconds of quiet room tone at the start; if you flub a line, pause 1 second and repeat the whole sentence—don't stop recording!).
@@ -53,13 +53,12 @@ Inspect `out/voice_pack/voice_pack.json`:
    ```powershell
    python scripts/video_director.py vocal-master `
      --input out/take1.wav out/take2.wav `
-     --music out/bed.mp3 `
      --denoise `
      --crossfade-sec 0.045 `
      --output out/vo_master.wav `
      --report out/vo_master_report.json
    ```
-   `vocal-master` stitches takes with `45ms` equal-power `acrossfade`, applies `80Hz` high-pass, FFT denoise, `3kHz` presence boost, `6.5kHz` de-ess, `2.5:1` gentle compression, `sidechaincompress` music ducking (`150ms` attack / `300ms` release), `-16 LUFS` loudness normalization, and `-4 dBFS` true-peak limiting.
+   `vocal-master` stitches takes with `45ms` equal-power `acrossfade`, applies `80Hz` high-pass, FFT denoise, `3kHz` presence boost, `6.5kHz` de-ess, `2.5:1` gentle compression, `-16 LUFS` loudness normalization, and `-4 dBFS` true-peak limiting (and hard-blocks any `--music` input per `POLICY_LOCK.md`).
 
 ### Workflow C — External Studio / ElevenLabs Script Export
 When the Owner records with a voice actor or pastes into ElevenLabs / studio tools:

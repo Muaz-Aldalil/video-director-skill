@@ -4,7 +4,7 @@
 
 ---
 
-## 1. 24 Canonical Shot Recipe Cards
+## 1. 28 Canonical Shot Recipe Cards
 
 Never repeat the same `shot_recipe` on two consecutive scenes. Every card respects the Universal `9:16` Safe Box (`x: 60..920, y: 250..1440`) and Arabic RTL ligature rules (`04-arabic-bilingual-motion.md`).
 
@@ -23,6 +23,8 @@ Never repeat the same `shot_recipe` on two consecutive scenes. Every card respec
 | **`UI-CURSOR-CLICK`** | Show feature action & instant outcome | 4–6 beats | Quadratic arc cursor glide + micro-zoom `1.0 → 1.12` | `snappyUI` | Mirror cursor entry edge (`end` → `start`) in RTL | Straight-line robot cursor movement |
 | **`UI-STACK-FAN`** | Reveal 3 feature cards from behind hero | 4–6 beats | Dolly back `1.08 → 0.98` as cards fan | `heavyHero` | Reverse fan stagger order for RTL (`dir="rtl"`) | Cards fanning outside `x: 60..920` on `9:16` |
 | **`UI-PHONE-SCROLL`** | Mobile app feed walkthrough inside frame | 6–8 beats | Gentle vertical pan + subtle `rotateX(3deg)` | `editorialGlide` | Center device mockup within `y: 260..1420` | Un-clamped scroll overshooting mockup bezel |
+| **`UI-WORKFLOW-MAP`** | Spatial overview of 3-step software/POS flow | 6–10 beats | Establish `1.0x` -> push `1.4x` to active node -> pull back | `editorialGlide` | Flow nodes Right-to-Left in RTL | Cramming 6+ tiny unreadable nodes onto one frame |
+| **`UI-STATE-FEEDBACK`** | Cause-and-effect UI action -> instant confirmation | 4–6 beats | Macro focus on button/scanner -> ripple + check morph | `snappyUI` | Mirror icon/label order with logical CSS; `<bdi>` on totals | Skipping processing/confirmation feedback (feels fake) |
 
 ### C. Proof, Metrics & Data Shots (`PROOF-*`)
 | Recipe ID | Intent | Beat Span | 2.5D Camera Curve | Spring Preset | RTL Mirroring & Safe-Zone Anchor | Key Pitfall |
@@ -56,6 +58,12 @@ Never repeat the same `shot_recipe` on two consecutive scenes. Every card respec
 | **`CTA-LOOP-BRIDGE`** | Seamless last-frame visual match to frame 0 | 2–4 beats | Reverse match-cut back to `HOOK-*` state | `editorialGlide` | Mirror start/end background color & motif | Audio click at loop seam (add 40ms tail fade) |
 | **`CTA-QR-DUAL`** | Desktop/YouTube 16:9 scan + URL lockup | 6–8 beats | Slow parallax drift (`translateX` + tilt) | `heavyHero` | Put QR on `inline-end`, copy on `inline-start` | Using tiny QR on mobile `9:16` (unscannable!) |
 
+### G. Narrative, Brand & Anniversary Shots (`STORY-*`)
+| Recipe ID | Intent | Beat Span | 2.5D Camera Curve | Spring Preset | RTL Mirroring & Safe-Zone Anchor | Key Pitfall |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`STORY-CHAPTER-CARD`** | Dignified milestone/chapter open with unifying motif | 6–10 beats | Calm `1.02 -> 1.00` glide + hairline/beam draw | `editorialGlide` | Anchor chapter tag on `inline-start`; zero bouncy overshoot | Using frantic social-ad bounces on a serious brand story |
+| **`STORY-MOTIF-MORPH`** | Carry 1 visual thread from product/era A -> product/era B | 4–8 beats | Continuous lateral pan/follow along shared line or shape | `editorialGlide` | Pan Right-to-Left for RTL timeline progression | Disconnected hard cuts making achievements feel like slides |
+
 ---
 
 ## 2. Deterministic 2.5D `CameraRig.tsx` Pattern
@@ -68,23 +76,30 @@ import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } fr
 
 type CameraRigProps = {
   children: React.ReactNode;
+  /** Pass the enclosing <Sequence>'s durationInFrames so drift completes inside the scene (useVideoConfig().durationInFrames is always the root composition length). */
+  sceneDurationInFrames?: number;
   isRtl?: boolean;
   pushFrom?: number;
   pushTo?: number;
   tiltYDeg?: number;
   tiltXDeg?: number;
+  /** Disable subtle idle float when displaying crisp UI clicks or calm brand text. */
+  idleBreathPx?: number;
 };
 
 export const CameraRig: React.FC<CameraRigProps> = ({
   children,
+  sceneDurationInFrames,
   isRtl = false,
   pushFrom = 1.06,
   pushTo = 1.0,
   tiltYDeg = -6,
   tiltXDeg = 3,
+  idleBreathPx = 0,
 }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { fps, durationInFrames: rootDuration } = useVideoConfig();
+  const activeDuration = Math.max(1, sceneDurationInFrames ?? rootDuration);
 
   const settle = spring({
     frame,
@@ -92,15 +107,21 @@ export const CameraRig: React.FC<CameraRigProps> = ({
     config: { damping: 24, stiffness: 130, mass: 1.0 },
   });
 
-  const drift = interpolate(frame, [0, durationInFrames], [pushFrom, pushTo], {
+  const drift = interpolate(frame, [0, activeDuration], [pushFrom, pushTo], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
   const dirSign = isRtl ? -1 : 1;
-  const rotY = interpolate(settle, [0, 1], [tiltYDeg * 1.4 * dirSign, tiltYDeg * dirSign]);
-  const rotX = interpolate(settle, [0, 1], [tiltXDeg * 1.3, tiltXDeg]);
-  const breathY = Math.sin((frame / fps) * 2.1) * 3;
+  const rotY = interpolate(settle, [0, 1], [tiltYDeg * 1.4 * dirSign, tiltYDeg * dirSign], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const rotX = interpolate(settle, [0, 1], [tiltXDeg * 1.3, tiltXDeg], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const breathY = idleBreathPx > 0 ? Math.sin((frame / fps) * 2.1) * idleBreathPx : 0;
 
   return (
     <AbsoluteFill style={{ perspective: 1200, justifyContent: "center", alignItems: "center" }}>

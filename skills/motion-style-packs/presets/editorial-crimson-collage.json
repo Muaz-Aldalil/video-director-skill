@@ -1,0 +1,98 @@
+{
+  "style_id": "editorial-crimson-collage",
+  "display_name": "Editorial Crimson Collage",
+  "summary": "Dark obsidian, off-white paper, and crimson mixed-media B&W cutout collage with expressive Arabic kashida typography and a punchy yellow highlight finale.",
+  "archetype": "editorial-collage",
+  "engine_fit": "hybrid-plates",
+  "recommended_engines": ["remotion", "html-seek", "effectcraft"],
+  "default_aspect": "9:16",
+  "default_platform": "reels",
+  "recommended_fps": 24,
+  "recommended_bpm": 118,
+  "playbook_path": "skills/motion-style-packs/styles/editorial-crimson-collage.md",
+  "palette": {
+    "bg_primary": "#0A0A0C",
+    "bg_secondary": "#E8E6E1",
+    "surface_card": "#141418",
+    "text_primary": "#F5F3EE",
+    "text_muted": "#A39F98",
+    "accent_primary": "#B50D19",
+    "accent_secondary": "#F5D51B",
+    "hairline_border": "rgba(255,255,255,0.08)"
+  },
+  "fonts": {
+    "en_display": "Space Grotesk",
+    "en_body": "Inter",
+    "ar_display": "Cairo",
+    "ar_body": "IBM Plex Sans Arabic",
+    "mono": "JetBrains Mono"
+  },
+  "motion": {
+    "cut_cadence_sec": [1.4, 2.2],
+    "remotion_springs": {
+      "primary": { "damping": 13, "stiffness": 300, "mass": 0.9 },
+      "camera": { "damping": 24, "stiffness": 135, "mass": 1.0 }
+    },
+    "html_easings": {
+      "enter": "easeOutCubic",
+      "exit": "easeInCubic",
+      "pop": "easeOutBack"
+    },
+    "default_transition": "TRANS-WHIP-PAN"
+  },
+  "role_recipes": {
+    "hook": {
+      "shot_recipe": "HOOK-SLAM",
+      "camera_move": "Fast push-in 1.12 -> 1.00 + crimson keyword slam on obsidian",
+      "visual_hint": "Obsidian canvas + giant white/crimson Arabic headline with subtle echo ghosts",
+      "transition_out": "Whip-pan dive into B&W paper cutout scene"
+    },
+    "problem": {
+      "shot_recipe": "HOOK-KINETIC-TRIPLET",
+      "camera_move": "Hard paper-to-crimson flood switch + diagonal cutout slide",
+      "visual_hint": "Halftone B&W subject cutout over off-white paper + crimson emphasis keyword",
+      "transition_out": "Crimson flood wipe"
+    },
+    "solve": {
+      "shot_recipe": "HOOK-MASK-WIPE",
+      "camera_move": "Circular focal lens macro zoom 1.00 -> 1.15 centering hero detail",
+      "visual_hint": "Circular focal mask highlighting hero subject plate with crisp crimson vector guides",
+      "transition_out": "Zoom-through lens into dark showcase canvas"
+    },
+    "demo": {
+      "shot_recipe": "UI-STACK-FAN",
+      "camera_move": "Orbit tilt + fanned crimson-lit feature card cascade",
+      "visual_hint": "3 fanned editorial proof/feature cards over pure obsidian backdrop with subtle red halo",
+      "transition_out": "Card toss whip-pan"
+    },
+    "proof": {
+      "shot_recipe": "PROOF-TIMELINE-NODE",
+      "camera_move": "Directional pan along high-contrast geometric milestone ridge",
+      "visual_hint": "High-contrast silhouette visual rising toward glowing crimson focal accent + verified proof line",
+      "transition_out": "Diagonal shutter sweep"
+    },
+    "comparison": {
+      "shot_recipe": "HOOK-SPLIT-RACE",
+      "camera_move": "Stark crimson vs. off-white paper split contrast",
+      "visual_hint": "Editorial B&W cutout tension on paper vs. bold crimson brand answer",
+      "transition_out": "Whip-pan"
+    },
+    "agitate": {
+      "shot_recipe": "PROOF-BEFORE-AFTER",
+      "camera_move": "Rapid scale kick + echoing crimson word layers",
+      "visual_hint": "Dramatic monochrome editorial focal plate on dark gradient with sharp directional shadow",
+      "transition_out": "Highlighter ribbon sweep"
+    },
+    "cta_endcard": {
+      "shot_recipe": "CTA-BRAND-LOCKUP",
+      "camera_move": "Settle 1.04 -> 1.00 + yellow ribbon scaleX wipe across focal plate",
+      "visual_hint": "Warm paper backdrop + monochrome brand/hero visual + yellow #F5D51B ribbon carrying final CTA",
+      "transition_out": "End hold >= 2.0s"
+    }
+  },
+  "sfx_palette": ["impact", "whoosh", "click", "riser"],
+  "rtl_rules": [
+    "NEVER split Arabic strings character-by-character; use word-stagger, RTL clip-path, or real Tatweel kashida bars.",
+    "Wrap Latin brands, numbers, and URLs in <bdi dir='ltr'>...</bdi>."
+  ]
+}

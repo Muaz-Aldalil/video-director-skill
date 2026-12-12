@@ -6,11 +6,12 @@
 
 ## What's Inside This Repository
 
-This repository bundles the original **`/video-director`** orchestrator, 12 deep progressive-disclosure production playbooks (`00`–`11`), a portable canonical specialist agent (`agents/video-director.md`), a zero-dependency Python CLI engine (`scripts/video_director.py` + 6 modular helpers), unit tests, and 3 battle-tested companion video skills ready out of the box:
+This repository bundles the original **`/video-director`** orchestrator, 12 deep progressive-disclosure production playbooks (`00`–`11`), a portable canonical specialist agent (`agents/video-director.md`), a zero-dependency Python CLI engine (`scripts/video_director.py` + 12 modular helpers), unit tests, and 4 companion video skills ready out of the box:
 
 | Component | Role | Capabilities |
 | :--- | :--- | :--- |
-| **`video-director`** *(Original)* | Master Creative Director & Orchestrator | Adaptive vague-idea agency interview, 12 domain playbooks (`00`–`11`), 24 Remotion shot cards, 6 editorial explainer grammars, hybrid AI video/image routing (with Pre-Flight Credit Gate), single-take human VO & Arabic Tashkeel pronunciation prep, FFmpeg vocal mastering & ducking, audio beat/drop detection, Anti-PPT storyboard linting, WhisperX/SRT caption alignment, safe-zone contact sheets, CSV A/B batching, and MP4 QA |
+| **`video-director`** *(Original)* | Master Creative Director & Orchestrator | Adaptive vague-idea agency interview, immutable Zero-Music Policy (`POLICY_LOCK.md`), 12 domain playbooks (`00`–`11`), 24 Remotion shot cards, 6 editorial explainer grammars, hybrid AI video/image routing (with Pre-Flight Credit Gate), single-take human VO & Arabic Tashkeel pronunciation prep, FFmpeg vocal mastering, audio cadence detection, Anti-PPT & Zero-Music storyboard linting, WhisperX/SRT caption alignment, safe-zone contact sheets, CSV A/B batching, and MP4 QA |
+| **`motion-style-packs`** *(Original)* | 6 Reusable Motion Style Packs | Progressive-disclosure visual/motion presets (`editorial-crimson-collage`, `apple-saas-ui-motion`, `bold-brand-app-promo`, `arab-heritage-story`, `obsidian-glow-ui`, `arabic-code-motion`) with JSON tokens, dual Remotion + HTML `seek(t)` code snippets, and Arabic RTL / Zero-Music rules |
 | **`remotion-best-practices`** *(Bundled)* | React Programmatic Video Engine | Official Remotion best practices across 14 modules (`create`, `markup`, `render`, `elements`, `multimedia`, `studio`, `maps`, etc.) |
 | **`remotion-captions`** *(Bundled)* | Word-Level Kinetic Captions | Whisper/JSON caption transcription, SRT import, and TikTok/Reels active-word caption rendering |
 | **`ffmpeg-skill`** *(Bundled)* | 41 Local FFmpeg Tools | Lossless cuts, silence removal, `9:16` reframing, subtitle burn-in, overlays, EBU R128 loudness, and platform compliance exports — zero cloud, zero API keys |
@@ -22,15 +23,15 @@ This repository bundles the original **`/video-director`** orchestrator, 12 deep
 `/video-director` uses progressive disclosure — loading only the playbook(s) needed for the active brief:
 
 0. **`00-creative-intake-interview.md`** — Adaptive Deep Agency Interview for vague/zero-reference ideas: plain-language `ask_question` translation, 3-direction moodboard pitches, reusable per-system `brand-kit.sample.json` presets (`users`, `initiatives`, `companies`), and token-budget / 2-stage checkpoint rules.
-1. **`01-commercial-ad-strategy.md`** — Performance creative brief, 5 Schwartz awareness levels, 6 ad frameworks (`PAS`, `AIDA`, `UGC Native`, `Before-After-Bridge`, `Product Launch`, `Us vs. Them`), 0–3s scroll-stop hook matrix, and FTC/Meta claim guardrails.
+1. **`01-commercial-ad-strategy.md`** — Performance creative briefs, 5 Schwartz awareness levels, short-form ad structures (`PAS`, `AIDA`, `UGC Native`, `Before-After-Bridge`, `Hype Sting`, `Us vs. Them`), **60s commercial arcs**, **motion-only / SFX-only silent spots** (with reading-time math), **brand & anniversary narrative films**, **software workflow explainers**, and production storyboard formats.
 2. **`02-reels-shorts-safezones.md`** — Exact pixel safe-zone coordinates for Instagram Reels, TikTok, YouTube Shorts, Universal `9:16` (`x: 60..920`, `y: 250..1440`), `4:5` Meta Feed, `1:1` Square, and `16:9` YouTube/Web Hero, plus retention pacing and seamless loop design.
-3. **`03-motion-graphics-craft.md`** — The 10 Anti-AI-Slop rules, 12 animation principles mapped to Remotion `spring()` presets, 5-layer scene depth stack, object-carried transitions, and shot recipes.
+3. **`03-motion-graphics-craft.md`** — Complete **12 animation principles** (with when-to-use vs. restraint guidance), visual hierarchy & negative space, timing vs. spacing, 3-tier motion hierarchy, eye-trace continuity, 2D/2.5D/3D decision rules, intentional stillness, and accurate software/POS UI representation.
 4. **`04-arabic-bilingual-motion.md`** — Production-grade **Arabic (RTL) & Bilingual AR/EN** motion design: curated font pairings (`Cairo`, `IBM Plex Sans Arabic`, `Readex Pro`, `Alexandria`), zero-ligature-break animation (word-stagger & RTL `clip-path` wipes — never per-character splitting), `<bdi dir="ltr">` BiDi isolation for prices/URLs/brands, and RTL motion sweeps.
-5. **`05-talking-head-and-sound.md`** — Talking-head Reels pipeline (silence trimming, `9:16` active-speaker reframing, B-roll cutaways, text-behind-subject isolation) + measured sound mastering (`Voiceover > SFX > Music`, `-8 to -12 dB` ducking, `-16 LUFS` integrated, `≤ -4 dBFS` true peak).
-6. **`06-batch-ab-and-qa.md`** — Data-driven CSV A/B ad factory (`1 parameterized template × CSV = N variants`), single-variable test hygiene, contact-sheet visual QA, and final exported MP4 technical QA gate.
-7. **`07-shot-recipe-catalog.md`** — 24 canonical Remotion shot recipe cards (`HOOK-*`, `UI-*`, `PROOF-*`, `TRANS-*`, `TALK-*`, `CTA-*`) with RTL mirroring & safe-zone anchors, deterministic 2.5D `CameraRig.tsx`, and reference-animation porting rules.
-8. **`08-art-styles-and-explainers.md`** — 6 offline-ready editorial & artistic explainer grammars (`kurzgesagt-flat`, `3b1b-math`, `vox-editorial`, `keynote-minimal`, `finance-chart`, `tactile-art-print`) + the mandatory Storyboard-First Anti-PPT Gate.
-9. **`09-generative-video-and-images.md`** — Hybrid AI video & image router (`image-generator`, `gemini-api`, `kling-ai`, `invideo`, `canva`, Remotion/FFmpeg), keyframe-first assembly, and the Strict Pre-Flight Credit Approval Gate.
+5. **`05-talking-head-and-sound.md`** — Talking-head Reels pipeline + **4-category Zero-Music sound design** (`vo-sfx`, `sfx-only` motion-only, and `silent` modes) + measured `-16 LUFS` / `<= -4 dBFS` 2-pass vocal mastering.
+6. **`06-batch-ab-and-qa.md`** — Data-driven CSV A/B ad factory (`1 parameterized template × CSV = N variants`), alpha/transparency & folder handoff standards, Creative + Editorial QA gate, exact-seek safe-zone contact sheets, and full exported MP4 technical QA (`BT.709`, `fps`, loudness, mono collapse, visual slop).
+7. **`07-shot-recipe-catalog.md`** — 28 canonical Remotion shot recipe cards (`HOOK-*`, `UI-*`, `PROOF-*`, `TRANS-*`, `TALK-*`, `CTA-*`, `STORY-*`) with RTL mirroring & safe-zone anchors, `<Sequence>`-safe 2.5D `CameraRig.tsx`, and reference-animation porting rules.
+8. **`08-art-styles-and-explainers.md`** — 6 offline-ready editorial & artistic explainer philosophies (`kurzgesagt-flat`, `3b1b-math`, `vox-editorial`, `keynote-minimal`, `finance-chart`, `tactile-art-print`) + the mandatory Storyboard-First Anti-PPT Gate.
+9. **`09-generative-video-and-images.md`** — Generate vs. post-production boundary matrix, anti-overload shot prompt template, 3-tier generation fallback ladder, hybrid AI router (`image-generator`, `gemini-api`, `kling-ai`, `invideo`, `canva`, Remotion/FFmpeg), and Strict Pre-Flight Credit Approval Gate.
 10. **`10-image-and-thumbnail-craft.md`** — Standalone ad statics, YouTube thumbnails, Reels `1:1` center-crop cover safety, character/product consistency packs, and the Text-Free Plate → Vector Typography Overlay rule.
 11. **`11-human-voiceover-and-pronunciation.md`** — Single-Take Master Track workflow, Arabic full-Tashkeel & dialect locking, `pronunciation-map.json` brand/number expansion, `acrossfade` retake bridging, FFmpeg vocal chain, and back-transcription pronunciation QA.
 
@@ -41,7 +42,7 @@ This repository bundles the original **`/video-director`** orchestrator, 12 deep
 ### Option 1 — Skills CLI (Recommended for Antigravity, Claude Code, Codex, Cursor, OpenCode)
 
 ```bash
-# Install the entire 4-skill video suite
+# Install the entire 5-skill video suite
 npx skills add Muaz-Aldalil/video-director-skill
 
 # Or install only the master /video-director orchestrator
@@ -87,7 +88,8 @@ python scripts/video_director.py specs \
   --output out/specs.json \
   --svg-guide out/safezone-9x16.svg
 
-# 2. Scaffold a bilingual creative brief & beat-locked scene sheet
+# 2. List reusable motion style packs & scaffold a styled bilingual creative brief & beat-locked scene sheet
+python scripts/video_director.py styles
 python scripts/video_director.py brief-init \
   --title "SaaS Launch Reel" \
   --format reel \
@@ -95,35 +97,33 @@ python scripts/video_director.py brief-init \
   --locale bilingual \
   --duration 15 \
   --bpm 128 \
+  --style arabic-code-motion \
   --brand-kit skills/video-director/templates/brand-kit.sample.json \
   --audience users \
   --output out/project
 
-# 3. Compute exact BPM beat timestamps OR detect real beats & drops from an audio/video file
+# 3. Compute exact cadence grid OR analyze real speech phrase pauses & transient hits (zero music)
 python scripts/video_director.py beat-grid \
   --bpm 128 --duration 15 --fps 30 --beats-per-scene 4 \
   --output out/beat_grid.json
 python scripts/video_director.py audio-beats \
-  --input assets/music.mp3 --fps 30 --beats-per-scene 4 \
-  --output out/audio_beats.json
-# Optional studio-grade librosa precision without polluting global Python:
-uv run --with librosa python scripts/video_director.py audio-beats \
-  --input assets/music.mp3 --engine librosa --output out/audio_beats.json
+  --input assets/vo_raw.wav --mode cadence --fps 30 \
+  --output out/speech_cadence.json
 
-# 4. Run Anti-PPT, Arabic RTL & beat-alignment lint on beat_sheet.json before coding scenes
+# 4. Run Anti-PPT, Zero-Music, Arabic RTL & beat-alignment lint on beat_sheet.json before coding scenes
 python scripts/video_director.py storyboard-lint \
   --input out/project/beat_sheet.json \
   --beats out/audio_beats.json \
   --output out/lint_report.json
 
-# 5. Prepare a single-take phonetic/Tashkeel voiceover pack & master audio (-16 LUFS + music ducking)
+# 5. Prepare a single-take phonetic/Tashkeel voiceover pack & master audio (-16 LUFS, zero music)
 python scripts/video_director.py voice-prep \
   --beat-sheet out/project/beat_sheet.json \
   --pronunciation-map skills/video-director/templates/pronunciation-map.sample.json \
   --locale bilingual --dialect gulf --duration 15 \
   --output out/voice_pack
 python scripts/video_director.py vocal-master \
-  --input out/vo_raw.wav --music assets/bed.mp3 \
+  --input out/vo_raw.wav \
   --output out/vo_master.wav --report out/vo_report.json
 
 # 6. Align WhisperX / SRT captions into Remotion @remotion/captions JSON
@@ -132,9 +132,10 @@ python scripts/video_director.py align-captions \
   --output out/aligned.json \
   --remotion-out public/captions.json
 
-# 7. Validate an A/B CSV batch (flags confounded tests & Arabic BiDi hazards)
+# 7. Validate an A/B CSV batch & emit per-variant --props JSON files (flags confounded tests, music violations & BiDi hazards)
 python scripts/video_director.py ab-matrix \
   --csv skills/video-director/templates/ab-variants.sample.csv \
+  --props-dir out/props \
   --output out/render_manifest.json
 
 # 8. Extract safe-zone annotated PNG contact sheet & validate final exported MP4

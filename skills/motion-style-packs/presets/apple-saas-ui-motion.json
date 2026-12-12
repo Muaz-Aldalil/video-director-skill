@@ -1,0 +1,98 @@
+{
+  "style_id": "apple-saas-ui-motion",
+  "display_name": "Apple SaaS UI Motion",
+  "summary": "Clean light-studio grey canvas with morphing capsule pills, quadratic cursor UI interactions, live map pins, iOS notification drops, and snappy 3-beat kinetic type.",
+  "archetype": "saas-ui-motion",
+  "engine_fit": "pure-code",
+  "recommended_engines": ["remotion", "html-seek", "effectcraft"],
+  "default_aspect": "16:9",
+  "default_platform": "youtube",
+  "recommended_fps": 30,
+  "recommended_bpm": 126,
+  "playbook_path": "skills/motion-style-packs/styles/apple-saas-ui-motion.md",
+  "palette": {
+    "bg_primary": "#ECEEF2",
+    "bg_secondary": "#050507",
+    "surface_card": "#FFFFFF",
+    "text_primary": "#0E1116",
+    "text_muted": "#6B7280",
+    "accent_primary": "#06C167",
+    "accent_secondary": "#FACC15",
+    "hairline_border": "rgba(15,23,42,0.08)"
+  },
+  "fonts": {
+    "en_display": "Inter",
+    "en_body": "Inter",
+    "ar_display": "Alexandria",
+    "ar_body": "IBM Plex Sans Arabic",
+    "mono": "JetBrains Mono"
+  },
+  "motion": {
+    "cut_cadence_sec": [1.5, 2.4],
+    "remotion_springs": {
+      "primary": { "damping": 20, "stiffness": 280, "mass": 0.8 },
+      "camera": { "damping": 26, "stiffness": 130, "mass": 1.0 }
+    },
+    "html_easings": {
+      "enter": "easeOutCubic",
+      "exit": "easeInCubic",
+      "pop": "easeOutBack"
+    },
+    "default_transition": "TRANS-CARD-MATCH"
+  },
+  "role_recipes": {
+    "hook": {
+      "shot_recipe": "HOOK-SLAM",
+      "camera_move": "Smooth subtle push-in 1.03 -> 1.00 on centered headline",
+      "visual_hint": "Light-studio #ECEEF2 canvas + razor-sharp sans headline with accented keyword",
+      "transition_out": "Card-to-canvas match morph into capsule pill"
+    },
+    "problem": {
+      "shot_recipe": "HOOK-KINETIC-TRIPLET",
+      "camera_move": "Morphing capsule pill expansion + brief obsidian shatter impact beat",
+      "visual_hint": "White floating capsule pill expanding horizontally as icons pop in; brief dark shatter beat",
+      "transition_out": "Accent flood wipe back to light studio"
+    },
+    "solve": {
+      "shot_recipe": "UI-25D-FLOAT",
+      "camera_move": "Zoom-in onto clean vector map + popping location pins",
+      "visual_hint": "Minimalist street-map grid + elevated accent pins + central pulse dot",
+      "transition_out": "Pin-to-card match cut"
+    },
+    "demo": {
+      "shot_recipe": "UI-CURSOR-CLICK",
+      "camera_move": "Quadratic arc cursor glide -> 1px click dip -> card morph to receipt & progress bar",
+      "visual_hint": "Elevated white UI card morphing through selection, itemized receipt, and live green progress bar",
+      "transition_out": "Card match cut"
+    },
+    "proof": {
+      "shot_recipe": "PROOF-QUOTE-CARD",
+      "camera_move": "Top slide-down iOS notification toast + 5-star staggered pop",
+      "visual_hint": "Frosted notification banner + crisp 5-star rating pill with tabular 5/5 counter",
+      "transition_out": "Whip-pan upward"
+    },
+    "comparison": {
+      "shot_recipe": "HOOK-KINETIC-TRIPLET",
+      "camera_move": "Hard beat-locked 3-line kinetic sequence with accent highlight word",
+      "visual_hint": "Three fast 1.5s beats contrasting old friction vs instant result",
+      "transition_out": "Zoom-through typography"
+    },
+    "agitate": {
+      "shot_recipe": "PROOF-BEFORE-AFTER",
+      "camera_move": "Locked tripod + quick state swap on dark shatter accent",
+      "visual_hint": "High-contrast dark interruption frame before returning to clean UI clarity",
+      "transition_out": "Accent flood wipe"
+    },
+    "cta_endcard": {
+      "shot_recipe": "CTA-BRAND-LOCKUP",
+      "camera_move": "3D app-icon flip reveal -> crisp side-by-side logo & tagline settle",
+      "visual_hint": "Rounded square app icon + bold wordmark + two-tone tagline on clean studio canvas",
+      "transition_out": "End hold >= 2.0s"
+    }
+  },
+  "sfx_palette": ["pop", "click", "whoosh", "impact"],
+  "rtl_rules": [
+    "Mirror cursor entry edge (inline-end -> inline-start) and capsule expansion anchor in RTL.",
+    "Wrap prices, ratings (5/5), and times in <bdi dir='ltr'>...</bdi>."
+  ]
+}

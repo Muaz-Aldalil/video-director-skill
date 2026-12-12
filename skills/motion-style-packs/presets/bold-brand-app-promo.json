@@ -1,0 +1,98 @@
+{
+  "style_id": "bold-brand-app-promo",
+  "display_name": "Bold Brand App Promo",
+  "summary": "High-energy brand-color flood commercial with hard white/brand background flips, sweeping SVG ribbon wipes, flanked product cutouts, and fanned multi-screen app showcases.",
+  "archetype": "brand-app-promo",
+  "engine_fit": "pure-code",
+  "recommended_engines": ["remotion", "html-seek", "effectcraft"],
+  "default_aspect": "16:9",
+  "default_platform": "youtube",
+  "recommended_fps": 30,
+  "recommended_bpm": 128,
+  "playbook_path": "skills/motion-style-packs/styles/bold-brand-app-promo.md",
+  "palette": {
+    "bg_primary": "#EB4B5D",
+    "bg_secondary": "#FFFFFF",
+    "surface_card": "#FFFFFF",
+    "text_primary": "#16161A",
+    "text_muted": "#6B6E7A",
+    "accent_primary": "#EB4B5D",
+    "accent_secondary": "#FDE8EB",
+    "hairline_border": "rgba(15,23,42,0.08)"
+  },
+  "fonts": {
+    "en_display": "Plus Jakarta Sans",
+    "en_body": "Plus Jakarta Sans",
+    "ar_display": "Cairo",
+    "ar_body": "Readex Pro",
+    "mono": "JetBrains Mono"
+  },
+  "motion": {
+    "cut_cadence_sec": [1.2, 2.0],
+    "remotion_springs": {
+      "primary": { "damping": 14, "stiffness": 310, "mass": 0.85 },
+      "camera": { "damping": 22, "stiffness": 150, "mass": 1.0 }
+    },
+    "html_easings": {
+      "enter": "easeOutCubic",
+      "exit": "easeInCubic",
+      "pop": "easeOutBack"
+    },
+    "default_transition": "TRANS-ACCENT-FLOOD"
+  },
+  "role_recipes": {
+    "hook": {
+      "shot_recipe": "HOOK-KINETIC-TRIPLET",
+      "camera_move": "Rapid white -> brand-coral -> white background flips synced to giant words",
+      "visual_hint": "Oversized tightly stacked display typography flipping invert colors on every beat",
+      "transition_out": "Zoom-through word into phone reveal"
+    },
+    "problem": {
+      "shot_recipe": "HOOK-MASK-WIPE",
+      "camera_move": "Fast lateral whip slide + high-contrast single-phrase slam",
+      "visual_hint": "Full-bleed brand color canvas with crisp white stacked hook question",
+      "transition_out": "Vertical phone rise"
+    },
+    "solve": {
+      "shot_recipe": "UI-25D-FLOAT",
+      "camera_move": "Phone slides up center while hero product cutouts burst outward left & right",
+      "visual_hint": "Central 3D mobile mockup flanked by hero product cutouts + floating brand headline",
+      "transition_out": "Ribbon sweep wipe"
+    },
+    "demo": {
+      "shot_recipe": "UI-STACK-FAN",
+      "camera_move": "Expanding circle flood -> 3 app screens fanning out cleanly from center",
+      "visual_hint": "Three layered mobile app screens showing menu, offers, and customization on brand flood",
+      "transition_out": "Whip-pan right into angled phone showcase"
+    },
+    "proof": {
+      "shot_recipe": "UI-PHONE-SCROLL",
+      "camera_move": "Angled phone mockup gliding from inline-end with crisp feature label",
+      "visual_hint": "Tilted mobile screen displaying catalog grid beside bold white headline",
+      "transition_out": "Accent flood punch"
+    },
+    "comparison": {
+      "shot_recipe": "HOOK-SPLIT-RACE",
+      "camera_move": "Side-by-side mode cards zooming sequentially as curved ribbon guides the eye",
+      "visual_hint": "Two side-by-side choice cards (e.g. Pickup vs Delivery) spotlighting active option",
+      "transition_out": "Expanding circle flood"
+    },
+    "agitate": {
+      "shot_recipe": "HOOK-SLAM",
+      "camera_move": "Single-word rhythmic pop every 0.45s (Word 1 / Word 2 / Word 3)",
+      "visual_hint": "Full-bleed brand canvas with giant centered 1-word beats",
+      "transition_out": "Card-to-canvas rounded pill morph"
+    },
+    "cta_endcard": {
+      "shot_recipe": "CTA-BRAND-LOCKUP",
+      "camera_move": "Rounded brand card morphs into left/right split with store badges & tagline",
+      "visual_hint": "Rounded app icon + bold two-line tagline + pill status badge + App Store / Play badges",
+      "transition_out": "End hold >= 2.0s"
+    }
+  },
+  "sfx_palette": ["whoosh", "pop", "impact", "click"],
+  "rtl_rules": [
+    "Flip side-by-side mode focus order and phone-tilt direction for Arabic RTL.",
+    "Keep store badges and app names inside <bdi dir='ltr'>...</bdi> when mixed with Arabic copy."
+  ]
+}

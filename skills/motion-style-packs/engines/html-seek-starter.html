@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motion Style Pack — Deterministic seek(t) Starter</title>
+  <!-- IMPORTANT: For headless Chromium/Playwright renders, embed local @font-face (.woff2)
+       or bundle Google Fonts locally so Cairo / IBM Plex Sans Arabic never fall back to Arial. -->
+  <style>
+    :root {
+      --stage-w: 1080px;
+      --stage-h: 1920px;
+      --bg-primary: #FAF6F0;
+      --surface-card: #FFFFFF;
+      --text-primary: #1E1F24;
+      --text-muted: #646873;
+      --accent-primary: #EB6B26;
+      --hairline: rgba(15, 23, 42, 0.08);
+      --font-display: "Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #111216;
+      font-family: var(--font-display);
+      color: var(--text-primary);
+      overflow: hidden;
+    }
+
+    #stage {
+      position: relative;
+      width: var(--stage-w);
+      height: var(--stage-h);
+      background: var(--bg-primary);
+      overflow: hidden;
+      transform-origin: center center;
+    }
+
+    /* Universal 9:16 Safe Box (x: 60..920, y: 250..1440) applies in BOTH RTL and LTR
+       because Reels/TikTok/Shorts place action buttons on the physical right edge. */
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 250px 160px 480px 60px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 780px;
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: 36px;
+      padding: 52px 44px;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+
+    .headline {
+      font-size: 84px;
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: 0; /* Keep 0 for connected Arabic ligatures */
+    }
+
+    .accent { color: var(--accent-primary); }
+
+    .counter {
+      margin-top: 24px;
+      font-size: 64px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-primary);
+    }
+
+    #wipe-bar {
+      position: absolute;
+      inset: 0;
+      background: var(--accent-primary);
+      transform-origin: right center;
+      transform: scaleX(0);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    html[dir="ltr"] #wipe-bar {
+      transform-origin: left center;
+    }
+
+    .grain-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.03;
+      mix-blend-mode: overlay;
+      z-index: 30;
+    }
+
+    #preview-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(20, 22, 28, 0.9);
+      color: #fff;
+      font: 13px/1.2 var(--font-mono);
+      z-index: 9999;
+    }
+
+    body.render-mode #preview-bar { display: none; }
+  </style>
+</head>
+<body>
+  <main id="stage">
+    <section id="scene-hook" class="scene">
+      <div id="hook-card" class="card">
+        <h1 id="hook-title" class="headline">
+          موشن جرافيك <span class="accent">بالكود</span>
+        </h1>
+        <p id="hook-sub" style="margin-top: 20px; font-size: 38px; color: var(--text-muted); line-height: 1.4;">
+          حركة دقيقة — <span id="fps-counter" class="counter" style="font-size: 42px;">0</span> فريم بالثانية
+        </p>
+      </div>
+    </section>
+
+    <section id="scene-cta" class="scene">
+      <div id="cta-card" class="card">
+        <h2 class="headline" style="font-size: 72px;">جاهز للتشغيل</h2>
+        <p style="margin-top: 18px; font-size: 36px; color: var(--text-muted);">
+          <bdi dir="ltr">window.seek(t)</bdi> &times; <bdi dir="ltr">Remotion</bdi>
+        </p>
+      </div>
+    </section>
+
+    <div id="wipe-bar" aria-hidden="true"></div>
+
+    <svg class="grain-layer" width="100%" height="100%" aria-hidden="true">
+      <filter id="pack-grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#pack-grain)" />
+    </svg>
+  </main>
+
+  <div id="preview-bar">
+    <button id="play-btn" type="button">Play</button>
+    <input id="scrubber" type="range" min="0" max="6" step="0.01" value="0" />
+    <span id="time-label">0.00s</span>
+  </div>
+
+  <script>
+    const META = { fps: 30, durationSec: 6.0, width: 1080, height: 1920 };
+    window.__META__ = META;
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const seg = (t, a, b) => clamp01((t - a) / Math.max(1e-6, b - a));
+    const lerp = (a, b, p) => a + (b - a) * p;
+    const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+    const easeInCubic = (p) => p * p * p;
+    const easeOutBack = (p) => {
+      const c1 = 1.70158, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+    };
+    const el = (id) => document.getElementById(id);
+
+    // Sync CSS canvas dimensions & scrubber ceiling directly from META
+    document.documentElement.style.setProperty("--stage-w", `${META.width}px`);
+    document.documentElement.style.setProperty("--stage-h", `${META.height}px`);
+    el("scrubber").max = String(META.durationSec);
+
+    window.seek = function seek(t) {
+      const clampedT = Math.max(0, Math.min(META.durationSec, t));
+      const cutT = 3.0;
+
+      // Scene 1: 0.0s -> 3.0s (clean hard handoff behind object-carried accent wipe)
+      const s1Visible = clampedT < cutT;
+      const s1In = easeOutCubic(seg(clampedT, 0.0, 0.55));
+      const s1Y = lerp(64, 0, s1In);
+      const s1Scale = lerp(0.94, 1.0, easeOutBack(seg(clampedT, 0.0, 0.6)));
+      el("scene-hook").style.opacity = s1Visible ? s1In.toFixed(4) : "0";
+      el("hook-card").style.transform = `translate3d(0, ${s1Y.toFixed(2)}px, 0) scale(${s1Scale.toFixed(4)})`;
+
+      const fpsVal = Math.round(lerp(0, META.fps, easeOutCubic(seg(clampedT, 0.55, 1.45))));
+      el("fps-counter").textContent = String(fpsVal);
+
+      // Object-carried Accent Wipe (2.78s -> 3.22s; covers scene swap at 3.0s)
+      const wipeIn = easeInCubic(seg(clampedT, 2.78, cutT));
+      const wipeOut = easeOutCubic(seg(clampedT, cutT, 3.22));
+      const wipeBar = el("wipe-bar");
+      if (clampedT >= 2.78 && clampedT <= 3.22) {
+        const isRtl = document.documentElement.dir !== "ltr";
+        if (clampedT < cutT) {
+          wipeBar.style.transformOrigin = isRtl ? "right center" : "left center";
+          wipeBar.style.transform = `scaleX(${wipeIn.toFixed(4)})`;
+        } else {
+          wipeBar.style.transformOrigin = isRtl ? "left center" : "right center";
+          wipeBar.style.transform = `scaleX(${(1 - wipeOut).toFixed(4)})`;
+        }
+      } else {
+        wipeBar.style.transform = "scaleX(0)";
+      }
+
+      // Scene 2: 3.0s -> 6.0s
+      const s2In = easeOutCubic(seg(clampedT, cutT, 3.55));
+      el("scene-cta").style.opacity = clampedT >= cutT ? "1" : "0";
+      el("cta-card").style.transform = `translate3d(0, ${lerp(42, 0, s2In).toFixed(2)}px, 0) scale(${lerp(0.96, 1, s2In).toFixed(4)})`;
+    };
+
+    (function initPreview() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("render") === "1") {
+        document.body.classList.add("render-mode");
+        window.seek(0);
+        return;
+      }
+
+      function fitStage() {
+        const scale = Math.min(window.innerWidth / META.width, (window.innerHeight - 64) / META.height, 1);
+        el("stage").style.transform = `scale(${scale.toFixed(4)})`;
+      }
+      window.addEventListener("resize", fitStage);
+      fitStage();
+
+      let curT = 0, playing = false, lastTs = 0;
+      const scrubber = el("scrubber");
+      const label = el("time-label");
+      const sync = (t) => {
+        curT = t;
+        scrubber.value = t.toFixed(2);
+        label.textContent = `${t.toFixed(2)}s`;
+        window.seek(t);
+      };
+
+      scrubber.addEventListener("input", () => {
+        playing = false;
+        el("play-btn").textContent = "Play";
+        sync(parseFloat(scrubber.value));
+      });
+
+      el("play-btn").addEventListener("click", () => {
+        playing = !playing;
+        el("play-btn").textContent = playing ? "Pause" : "Play";
+        lastTs = performance.now();
+        if (playing) requestAnimationFrame(tick);
+      });
+
+      function tick(now) {
+        if (!playing) return;
+        const dt = (now - lastTs) / 1000;
+        lastTs = now;
+        const next = curT + dt;
+        sync(next >= META.durationSec ? 0 : next);
+        requestAnimationFrame(tick);
+      }
+
+      sync(0);
+    })();
+  </script>
+</body>
+</html>

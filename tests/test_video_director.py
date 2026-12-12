@@ -193,6 +193,7 @@ class TestVideoDirectorCLI(unittest.TestCase):
     def test_video_director_skill_structure_complete(self):
         skill_root = WORKSPACE_ROOT / "skills" / "video-director"
         self.assertTrue((skill_root / "SKILL.md").is_file())
+        self.assertTrue((skill_root / "POLICY_LOCK.md").is_file())
         refs = [
             "00-creative-intake-interview.md",
             "01-commercial-ad-strategy.md",
@@ -518,7 +519,7 @@ class TestVideoDirectorCLI(unittest.TestCase):
             self.assertIn("25 percent", tts_en)
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg required")
-    def test_vocal_master_single_and_multitake_crossfade_with_music_ducking(self):
+    def test_vocal_master_multitake_crossfade_and_blocks_music(self):
         ffmpeg = shutil.which("ffmpeg")
         with tempfile.TemporaryDirectory() as tmp:
             take1 = Path(tmp) / "take1.wav"
@@ -550,7 +551,6 @@ class TestVideoDirectorCLI(unittest.TestCase):
             rc = video_director.main([
                 "vocal-master",
                 "--input", str(take1), str(take2),
-                "--music", str(music),
                 "--denoise",
                 "--crossfade-sec", "0.045",
                 "--output", str(out_wav),
@@ -565,6 +565,16 @@ class TestVideoDirectorCLI(unittest.TestCase):
             self.assertIsNotNone(rep["metrics"]["integrated_lufs"])
             self.assertIsNotNone(rep["metrics"]["true_peak_dbfs"])
             self.assertLessEqual(rep["metrics"]["true_peak_dbfs"], -3.0)
+
+            blocked_wav = Path(tmp) / "blocked.wav"
+            rc_blocked = video_director.main([
+                "vocal-master",
+                "--input", str(take1),
+                "--music", str(music),
+                "--output", str(blocked_wav),
+            ])
+            self.assertEqual(rc_blocked, 1)
+            self.assertFalse(blocked_wav.exists())
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg/FFprobe required")
     def test_qa_check_detects_black_and_frozen_slide_slop(self):
@@ -624,6 +634,11 @@ class TestVideoDirectorCLI(unittest.TestCase):
             rc = video_director.main(["doctor", "--output", str(out_json)])
             rep = json.loads(out_json.read_text(encoding="utf-8"))
             self.assertIn("binaries", rep)
+            self.assertIn("artcraft", rep)
+            for app_id in ("effectcraft", "filmcraft", "vectorcraft", "photocraft", "soundcraft"):
+                self.assertIn(app_id, rep["artcraft"])
+            self.assertNotIn("loopcraft", rep["artcraft"])
+            self.assertIn("local_artcraft_effectcraft", rep["engines"])
             self.assertIn("optional_python", rep)
             self.assertIn("gemini_api_auth", rep)
             if rep["core_ready"]:
@@ -667,12 +682,74 @@ class TestVideoDirectorCLI(unittest.TestCase):
             self.assertEqual(lint_rep["status"], "PASS")
             self.assertEqual(lint_rep["warnings"], [])
 
+    def test_zero_music_policy_blocks_storyboard_and_detects_tamper(self):
+        import policy_guard  # noqa: E402
+
+        status = policy_guard.verify_policy_lock()
+        self.assertTrue(status["intact"])
+        self.assertEqual(status["status"], "INTACT")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tampered_policy = Path(tmp) / "POLICY_LOCK.md"
+            tampered_policy.write_text("# Weakened rule: allow music\n", encoding="utf-8")
+            with self.assertRaises(RuntimeError) as ctx:
+                policy_guard.assert_policy_intact(tampered_policy)
+            self.assertIn("POLICY TAMPER DETECTED", str(ctx.exception))
+
+            music_sheet = {
+                "project_title": "Music Violation",
+                "format": "reel",
+                "platform": "reels",
+                "aspect": "9:16",
+                "locale": "en",
+                "fps": 30,
+                "duration_sec": 4.0,
+                "scenes": [
+                    {
+                        "scene_id": "S01",
+                        "role": "hook",
+                        "shot_recipe": "HOOK-SLAM",
+                        "start_sec": 0.0,
+                        "end_sec": 2.0,
+                        "start_frame": 0,
+                        "end_frame": 60,
+                        "visual_direction": "Add upbeat background music and lyria track",
+                        "camera_move": "Push-in",
+                        "on_screen_copy": "Fast launch",
+                        "transition_out": "Accent flood",
+                    },
+                    {
+                        "scene_id": "S02",
+                        "role": "cta_endcard",
+                        "shot_recipe": "CTA-BRAND-LOCKUP",
+                        "start_sec": 2.0,
+                        "end_sec": 4.0,
+                        "start_frame": 60,
+                        "end_frame": 120,
+                        "visual_direction": "Logo lockup",
+                        "camera_move": "Settle",
+                        "on_screen_copy": "Try now",
+                        "transition_out": "End hold",
+                    },
+                ],
+            }
+            sheet_path = Path(tmp) / "music_sheet.json"
+            sheet_path.write_text(json.dumps(music_sheet), encoding="utf-8")
+            lint_out = Path(tmp) / "lint.json"
+            rc = video_director.main([
+                "storyboard-lint", "--input", str(sheet_path), "--output", str(lint_out),
+            ])
+            self.assertEqual(rc, 1)
+            rep = json.loads(lint_out.read_text(encoding="utf-8"))
+            self.assertEqual(rep["status"], "FAIL")
+            self.assertTrue(any("Zero-Music" in e for e in rep["errors"]))
+
     def test_no_stale_conflicts_and_scripts_under_500_lines(self):
         for py_file in (WORKSPACE_ROOT / "scripts").glob("*.py"):
             line_count = len(py_file.read_text(encoding="utf-8").splitlines())
             self.assertLess(line_count, 500, f"{py_file.name} exceeded 500-line ceiling ({line_count} lines)")
 
-        banned = ("reframe.py", "alimiter=limit=-4dB", "never `<Video>`")
+        banned = ("reframe.py", "alimiter=limit=-4dB", "never `<Video>`", "--music out/")
         skill_dir = WORKSPACE_ROOT / "skills" / "video-director"
         for md_file in list(skill_dir.glob("*.md")) + list((skill_dir / "references").glob("*.md")):
             txt = md_file.read_text(encoding="utf-8")
@@ -681,6 +758,346 @@ class TestVideoDirectorCLI(unittest.TestCase):
         for py_file in (WORKSPACE_ROOT / "scripts").glob("*.py"):
             txt = py_file.read_text(encoding="utf-8")
             self.assertNotIn("alimiter=limit=-4dB", txt, f"Stale alimiter syntax in {py_file.name}")
+
+        agent_txt = (WORKSPACE_ROOT / "agents" / "video-director.md").read_text(encoding="utf-8")
+        for unregistered in ("call_mcp_tool", "list_plugin_accounts"):
+            self.assertNotIn(unregistered, agent_txt, f"Unregistered tool '{unregistered}' in agents/video-director.md")
+
+    def test_motion_style_packs_structure_and_zero_music(self):
+        import policy_guard  # noqa: E402
+
+        pack_root = WORKSPACE_ROOT / "skills" / "motion-style-packs"
+        self.assertTrue((pack_root / "SKILL.md").is_file())
+        self.assertTrue((pack_root / "engines" / "html-seek-starter.html").is_file())
+        pack_skill_text = (pack_root / "SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn("D:\\Skills\\.agents", pack_skill_text)
+        self.assertIn("Engine C", pack_skill_text)
+
+        expected_ids = (
+            "editorial-crimson-collage",
+            "apple-saas-ui-motion",
+            "bold-brand-app-promo",
+            "arab-heritage-story",
+            "obsidian-glow-ui",
+            "arabic-code-motion",
+        )
+        required_keys = (
+            "style_id",
+            "display_name",
+            "summary",
+            "archetype",
+            "engine_fit",
+            "recommended_engines",
+            "default_aspect",
+            "default_platform",
+            "recommended_fps",
+            "recommended_bpm",
+            "playbook_path",
+            "palette",
+            "fonts",
+            "motion",
+            "role_recipes",
+            "sfx_palette",
+            "rtl_rules",
+        )
+        for sid in expected_ids:
+            style_md = pack_root / "styles" / f"{sid}.md"
+            preset_json = pack_root / "presets" / f"{sid}.json"
+            self.assertTrue(style_md.is_file(), f"Missing style playbook: {style_md}")
+            self.assertTrue(preset_json.is_file(), f"Missing preset JSON: {preset_json}")
+            raw_json = preset_json.read_text(encoding="utf-8")
+            self.assertIsNone(
+                policy_guard.MUSIC_BAN_RE.search(raw_json),
+                f"Zero-Music violation in preset {sid}.json",
+            )
+            data = json.loads(raw_json)
+            for k in required_keys:
+                self.assertIn(k, data, f"Missing key '{k}' in {sid}.json")
+            self.assertEqual(data["style_id"], sid)
+            self.assertIn("effectcraft", data["recommended_engines"])
+
+    def test_styles_cli_and_brief_init_with_style_pack(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            styles_out = Path(tmp) / "styles.json"
+            rc = video_director.main(["styles", "--output", str(styles_out)])
+            self.assertEqual(rc, 0)
+            summary = json.loads(styles_out.read_text(encoding="utf-8"))
+            self.assertEqual(summary["count"], 6)
+
+            single_out = Path(tmp) / "single.json"
+            rc_single = video_director.main(["styles", "--id", "arabic-code-motion", "--output", str(single_out)])
+            self.assertEqual(rc_single, 0)
+            single = json.loads(single_out.read_text(encoding="utf-8"))
+            self.assertEqual(single["style_id"], "arabic-code-motion")
+
+            proj_dir = Path(tmp) / "proj"
+            rc_brief = video_director.main([
+                "brief-init",
+                "--title", "Arabic Code Reel",
+                "--format", "reel",
+                "--platform", "reels",
+                "--locale", "ar",
+                "--duration", "12",
+                "--style", "arabic-code-motion",
+                "--output", str(proj_dir),
+            ])
+            self.assertEqual(rc_brief, 0)
+            brief = json.loads((proj_dir / "creative_brief.json").read_text(encoding="utf-8"))
+            beat_sheet = json.loads((proj_dir / "beat_sheet.json").read_text(encoding="utf-8"))
+            self.assertEqual(brief["style_pack"]["style_id"], "arabic-code-motion")
+            self.assertIn("bg_primary", brief["style_pack"]["palette"])
+            self.assertEqual(beat_sheet["style_grammar"], "arabic-code-motion")
+            self.assertEqual(beat_sheet["bpm"], 116)
+
+            lint_out = Path(tmp) / "lint.json"
+            rc_lint = video_director.main([
+                "storyboard-lint",
+                "--input", str(proj_dir / "beat_sheet.json"),
+                "--output", str(lint_out),
+            ])
+            self.assertEqual(rc_lint, 0)
+            lint_rep = json.loads(lint_out.read_text(encoding="utf-8"))
+            self.assertEqual(lint_rep["errors"], [])
+            # CTA end-card hold guard: >= 1.8s and <= 3.5s on 9:16
+            cta_scene = beat_sheet["scenes"][-1]
+            cta_dur = cta_scene["end_sec"] - cta_scene["start_sec"]
+            self.assertGreaterEqual(cta_dur, 1.8)
+            self.assertLessEqual(cta_dur, 3.5)
+            self.assertFalse(any("CTA end-card" in w for w in lint_rep["warnings"]))
+            self.assertFalse(any("risks static slide-deck pacing" in w for w in lint_rep["warnings"]))
+
+            # 12s @ 124 BPM (obsidian-glow-ui): previously produced a 0.39s CTA stub
+            obs_dir = Path(tmp) / "obs"
+            rc_obs = video_director.main([
+                "brief-init",
+                "--title", "Obsidian Teaser",
+                "--format", "launch",
+                "--platform", "youtube",
+                "--locale", "bilingual",
+                "--duration", "12",
+                "--style", "obsidian-glow-ui",
+                "--output", str(obs_dir),
+            ])
+            self.assertEqual(rc_obs, 0)
+            obs_sheet = json.loads((obs_dir / "beat_sheet.json").read_text(encoding="utf-8"))
+            obs_cta = obs_sheet["scenes"][-1]
+            self.assertGreaterEqual(obs_cta["end_sec"] - obs_cta["start_sec"], 1.8)
+            self.assertAlmostEqual(obs_cta["end_sec"], 12.0, places=3)
+            obs_lint = Path(tmp) / "obs_lint.json"
+            self.assertEqual(
+                video_director.main([
+                    "storyboard-lint",
+                    "--input", str(obs_dir / "beat_sheet.json"),
+                    "--output", str(obs_lint),
+                ]),
+                0,
+            )
+            obs_rep = json.loads(obs_lint.read_text(encoding="utf-8"))
+            self.assertEqual(obs_rep["errors"], [])
+            self.assertFalse(any("CTA end-card" in w for w in obs_rep["warnings"]))
+
+    def test_v3_senior_director_regression_fixes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1. voice-prep strips <bdi> tags before scanning unmapped Latin & expands Gulf currency
+            out_vp = Path(tmp) / "vp_bdi"
+            rc_vp = video_director.main([
+                "voice-prep",
+                "--text", 'جرّب النظام بسعر <bdi dir="ltr">SAR 199</bdi> وخصم <bdi dir="ltr">20%</bdi> الآن',
+                "--locale", "bilingual",
+                "--output", str(out_vp),
+            ])
+            self.assertEqual(rc_vp, 0)
+            vp_rep = json.loads((out_vp / "voice_pack.json").read_text(encoding="utf-8"))
+            self.assertIn("199 ريال سعودي", vp_rep["tts_script"])
+            self.assertFalse(any("'bdi'" in w or "'dir'" in w or "'ltr'" in w for w in vp_rep["warnings"]))
+
+            # 2. ab-matrix strips <bdi>, emits --props-dir files, and blocks music_bpm column
+            good_csv = Path(tmp) / "good_bdi.csv"
+            good_csv.write_text(
+                "variant_id,hook,body,cta,locale,aspect,cadence_bpm\n"
+                'v1_ar,"وفّر <bdi dir=""ltr"">50%</bdi> اليوم","نظام نقاط بيع سريع","ابدأ عبر <bdi dir=""ltr"">pos.co</bdi>",ar,9:16,120\n',
+                encoding="utf-8",
+            )
+            props_dir = Path(tmp) / "props"
+            ab_out = Path(tmp) / "manifest.json"
+            rc_ab = video_director.main([
+                "ab-matrix", "--csv", str(good_csv), "--props-dir", str(props_dir), "--output", str(ab_out),
+            ])
+            self.assertEqual(rc_ab, 0)
+            ab_rep = json.loads(ab_out.read_text(encoding="utf-8"))
+            self.assertEqual(ab_rep["variants"][0]["bidi_tokens_detected"], [])
+            self.assertTrue((props_dir / "v1_ar.props.json").is_file())
+            self.assertIn("--props=", ab_rep["variants"][0]["remotion_cli_hint"])
+
+            bad_music_csv = Path(tmp) / "bad_music.csv"
+            bad_music_csv.write_text(
+                "variant_id,hook,body,cta,locale,aspect,music_bpm\n"
+                "v1,Hook,Body,CTA,en,9:16,128\n",
+                encoding="utf-8",
+            )
+            rc_bad_music = video_director.main([
+                "ab-matrix", "--csv", str(bad_music_csv), "--output", str(Path(tmp) / "bad.json"),
+            ])
+            self.assertEqual(rc_bad_music, 1)
+
+            # 3. brief-init >20s vertical reel respects pacing + style FPS + new formats (motion-only, brand-film)
+            reel25 = Path(tmp) / "reel25"
+            self.assertEqual(
+                video_director.main([
+                    "brief-init", "--title", "25s Reel", "--format", "reel", "--platform", "reels",
+                    "--locale", "en", "--duration", "25", "--style", "editorial-crimson-collage",
+                    "--output", str(reel25),
+                ]),
+                0,
+            )
+            r25_sheet = json.loads((reel25 / "beat_sheet.json").read_text(encoding="utf-8"))
+            self.assertEqual(r25_sheet["fps"], 24)
+            # Clear copy TODOs only, keep style visual_direction TODO (style_id): to prove linter catches it!
+            for s in r25_sheet["scenes"]:
+                s["on_screen_copy"] = "Clean punchy headline"
+            (reel25 / "beat_sheet.json").write_text(json.dumps(r25_sheet), encoding="utf-8")
+            r25_lint = Path(tmp) / "r25_lint.json"
+            self.assertEqual(
+                video_director.main(["storyboard-lint", "--input", str(reel25 / "beat_sheet.json"), "--output", str(r25_lint)]),
+                0,
+            )
+            r25_rep = json.loads(r25_lint.read_text(encoding="utf-8"))
+            self.assertTrue(any("unfilled 'TODO'" in w for w in r25_rep["warnings"]))
+            self.assertFalse(any("risks static slide-deck pacing" in w for w in r25_rep["warnings"]))
+
+            # 4. motion-only reading-time check + frame/sec mismatch error in storyboard-lint
+            silent_sheet = {
+                "project_title": "POS Silent Spot",
+                "format": "motion-only",
+                "audio_mode": "sfx-only",
+                "platform": "youtube",
+                "aspect": "16:9",
+                "locale": "en",
+                "fps": 30,
+                "duration_sec": 6.0,
+                "scenes": [
+                    {
+                        "scene_id": "S01",
+                        "role": "hook",
+                        "shot_recipe": "HOOK-SLAM",
+                        "start_sec": 0.0,
+                        "end_sec": 1.5,
+                        "start_frame": 0,
+                        "end_frame": 45,
+                        "visual_direction": "Fast POS scan graphic",
+                        "camera_move": "Push-in",
+                        "on_screen_copy": "This headline has way too many words for one and a half seconds",
+                        "transition_out": "Card wipe",
+                    },
+                    {
+                        "scene_id": "S02",
+                        "role": "cta_endcard",
+                        "shot_recipe": "CTA-BRAND-LOCKUP",
+                        "start_sec": 1.5,
+                        "end_sec": 6.0,
+                        "start_frame": 45,
+                        "end_frame": 999,
+                        "visual_direction": "Brand lockup",
+                        "camera_move": "Settle",
+                        "on_screen_copy": "Start now",
+                        "transition_out": "End hold 4.5s",
+                    },
+                ],
+            }
+            silent_path = Path(tmp) / "silent.json"
+            silent_path.write_text(json.dumps(silent_sheet), encoding="utf-8")
+            silent_lint = Path(tmp) / "silent_lint.json"
+            rc_sil = video_director.main(["storyboard-lint", "--input", str(silent_path), "--output", str(silent_lint)])
+            self.assertEqual(rc_sil, 1)
+            sil_rep = json.loads(silent_lint.read_text(encoding="utf-8"))
+            self.assertTrue(any("reading-time risk" in w for w in sil_rep["warnings"]))
+            self.assertTrue(any("frame numbers" in e for e in sil_rep["errors"]))
+
+            # 5. captions-align neighbor-anchored interpolation & clean page-2 token text
+            partial_wx = {
+                "language": "en",
+                "segments": [
+                    {
+                        "start": 0.0,
+                        "end": 3.0,
+                        "words": [
+                            {"word": "Tap", "start": 0.0, "end": 0.5},
+                            {"word": "to", "start": None, "end": None},
+                            {"word": "pay", "start": 1.5, "end": 2.0},
+                            {"word": "fast", "start": 2.1, "end": 2.8},
+                        ],
+                    }
+                ],
+            }
+            pwx_path = Path(tmp) / "pwx.json"
+            pwx_path.write_text(json.dumps(partial_wx), encoding="utf-8")
+            pwx_out = Path(tmp) / "pwx_out.json"
+            self.assertEqual(
+                video_director.main([
+                    "align-captions", "--from-whisperx", str(pwx_path), "--words-per-page", "2", "--output", str(pwx_out),
+                ]),
+                0,
+            )
+            pwx_rep = json.loads(pwx_out.read_text(encoding="utf-8"))
+            self.assertEqual(pwx_rep["remotion_captions"][1]["startMs"], 500)
+            self.assertEqual(pwx_rep["remotion_captions"][1]["endMs"], 1500)
+            self.assertEqual(pwx_rep["caption_pages"][1]["tokens"][0]["text"], "pay")
+
+            # 6. html-seek-starter keeps 160px right safe margin in BOTH RTL and LTR
+            html_starter = (WORKSPACE_ROOT / "skills" / "motion-style-packs" / "engines" / "html-seek-starter.html").read_text(encoding="utf-8")
+            self.assertNotIn("html[dir=\"ltr\"] .scene", html_starter)
+            self.assertIn("padding: 250px 160px 480px 60px;", html_starter)
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg required")
+    def test_audio_beats_speech_cadence_mode_and_qa_bt709(self):
+        ffmpeg = shutil.which("ffmpeg")
+        with tempfile.TemporaryDirectory() as tmp:
+            # Generate 2 spoken-like bursts separated by a 0.5s pause
+            cadence_wav = Path(tmp) / "speech_sim.wav"
+            subprocess.run(
+                [
+                    ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+                    "-f", "lavfi",
+                    "-i", "aevalsrc='if(lt(t\\,1.2)\\,0.4*sin(2*PI*220*t)\\,if(lt(t\\,1.8)\\,0\\,0.4*sin(2*PI*260*t)))':s=22050:d=3",
+                    str(cadence_wav),
+                ],
+                check=True,
+                timeout=30,
+            )
+            cad_out = Path(tmp) / "cadence.json"
+            rc_cad = video_director.main([
+                "audio-beats", "--input", str(cadence_wav), "--mode", "cadence", "--fps", "30", "--output", str(cad_out),
+            ])
+            self.assertEqual(rc_cad, 0)
+            cad = json.loads(cad_out.read_text(encoding="utf-8"))
+            self.assertEqual(cad["mode"], "cadence")
+            self.assertEqual(cad["phrase_count"], 2)
+            self.assertGreaterEqual(cad["pause_count"], 1)
+
+            # Verify BT.709 + frame_rate + mono_collapse checks in qa-check
+            bt709_mp4 = Path(tmp) / "bt709_reel.mp4"
+            subprocess.run(
+                [
+                    ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+                    "-f", "lavfi", "-i", "testsrc2=size=1080x1920:rate=30:duration=2",
+                    "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=2",
+                    "-af", "volume=-13dB,aformat=channel_layouts=stereo",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                    "-c:a", "aac", "-ar", "48000", "-b:a", "192k",
+                    str(bt709_mp4),
+                ],
+                check=True,
+                timeout=30,
+            )
+            qa_out = Path(tmp) / "qa_bt709.json"
+            rc_qa = video_director.main(["qa-check", "--input", str(bt709_mp4), "--platform", "reels", "--output", str(qa_out)])
+            self.assertEqual(rc_qa, 0)
+            qrep = json.loads(qa_out.read_text(encoding="utf-8"))
+            checks_map = {c["check"]: c["status"] for c in qrep["checks"]}
+            self.assertEqual(checks_map.get("color_space"), "PASS")
+            self.assertEqual(checks_map.get("frame_rate"), "PASS")
+            self.assertEqual(checks_map.get("mono_collapse"), "PASS")
 
 
 if __name__ == "__main__":

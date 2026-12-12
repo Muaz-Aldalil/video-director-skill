@@ -1,0 +1,98 @@
+{
+  "style_id": "obsidian-glow-ui",
+  "display_name": "Obsidian Glow UI",
+  "summary": "Pure obsidian canvas lit by flowing crimson-amber aurora waves, neon arc wipes, glowing prompt particles, 3D-tilted macro UI zooms, and blur-to-sharp streaming typography.",
+  "archetype": "dark-cinematic-ui",
+  "engine_fit": "pure-code",
+  "recommended_engines": ["remotion", "html-seek", "effectcraft"],
+  "default_aspect": "16:9",
+  "default_platform": "youtube",
+  "recommended_fps": 30,
+  "recommended_bpm": 124,
+  "playbook_path": "skills/motion-style-packs/styles/obsidian-glow-ui.md",
+  "palette": {
+    "bg_primary": "#050507",
+    "bg_secondary": "#1A0507",
+    "surface_card": "#121216",
+    "text_primary": "#F7F1E5",
+    "text_muted": "#9C948A",
+    "accent_primary": "#D94E28",
+    "accent_secondary": "#FF7A3D",
+    "hairline_border": "rgba(255,255,255,0.12)"
+  },
+  "fonts": {
+    "en_display": "Newsreader",
+    "en_body": "Inter",
+    "ar_display": "Amiri",
+    "ar_body": "IBM Plex Sans Arabic",
+    "mono": "JetBrains Mono"
+  },
+  "motion": {
+    "cut_cadence_sec": [1.2, 2.0],
+    "remotion_springs": {
+      "primary": { "damping": 18, "stiffness": 220, "mass": 0.9 },
+      "camera": { "damping": 24, "stiffness": 115, "mass": 1.1 }
+    },
+    "html_easings": {
+      "enter": "easeOutCubic",
+      "exit": "easeInCubic",
+      "pop": "easeOutBack"
+    },
+    "default_transition": "TRANS-ZOOM-THROUGH"
+  },
+  "role_recipes": {
+    "hook": {
+      "shot_recipe": "HOOK-MASK-WIPE",
+      "camera_move": "Twin sweeping crimson-amber light arcs reveal glowing central mark + serif brand",
+      "visual_hint": "Obsidian backdrop + curved glowing crimson/amber SVG light rings framing central logo",
+      "transition_out": "Particle streak morph into prompt box"
+    },
+    "problem": {
+      "shot_recipe": "HOOK-SLAM",
+      "camera_move": "Glowing ember light trails converge to trace glassmorphic prompt container",
+      "visual_hint": "Dark glass prompt box emerging from swirling ember SVG stroke paths over red aurora mesh",
+      "transition_out": "Camera crane into prompt UI"
+    },
+    "solve": {
+      "shot_recipe": "UI-25D-FLOAT",
+      "camera_move": "Smooth 3D perspective tilt (rotateY -10deg rotateX 6deg) panning across greeting + prompt",
+      "visual_hint": "Warm ivory serif greeting above dark translucent prompt bar with subtle action pills",
+      "transition_out": "Macro zoom onto selector dropdown"
+    },
+    "demo": {
+      "shot_recipe": "UI-CURSOR-CLICK",
+      "camera_move": "3D macro zoom-in onto model/feature dropdown -> hover highlight -> click confirm",
+      "visual_hint": "Angled dropdown menu with crisp checkmarks, glow halo on selected option, and cursor click",
+      "transition_out": "Zoom-out whip into streaming output"
+    },
+    "proof": {
+      "shot_recipe": "UI-PHONE-SCROLL",
+      "camera_move": "Blur-to-sharp progressive line focus across glowing multi-paragraph response block",
+      "visual_hint": "Glowing ivory serif paragraphs emerging line-by-line from soft blur over bottom crimson aurora",
+      "transition_out": "Zoom-through aurora sweep"
+    },
+    "comparison": {
+      "shot_recipe": "HOOK-KINETIC-TRIPLET",
+      "camera_move": "Beat-locked right-hand verb swaps while brand prefix stays anchored",
+      "visual_hint": "Split brand lockup: fixed ivory brand word + rapid glowing amber verb cycle",
+      "transition_out": "Whip-pan glow"
+    },
+    "agitate": {
+      "shot_recipe": "UI-STATE-FEEDBACK",
+      "camera_move": "Tight macro push on active accent button with ember aura pulse",
+      "visual_hint": "High-contrast obsidian + glowing ember accent focus with crisp confirmation feedback",
+      "transition_out": "Aurora bloom wipe"
+    },
+    "cta_endcard": {
+      "shot_recipe": "CTA-BRAND-LOCKUP",
+      "camera_move": "Rapid 3-verb climax settling cleanly on final brand mark",
+      "visual_hint": "Glowing serif lockup centered above soft crimson-amber lower horizon glow",
+      "transition_out": "End hold >= 2.0s"
+    }
+  },
+  "sfx_palette": ["riser", "whoosh", "click", "impact"],
+  "rtl_rules": [
+    "Mirror 3D perspective tilt (rotateY +10deg) and verb-swap anchor side (brand on right, verb on left) for Arabic RTL.",
+    "Wrap Latin model/product identifiers in <bdi dir='ltr'>...</bdi>."
+  ]
+}
