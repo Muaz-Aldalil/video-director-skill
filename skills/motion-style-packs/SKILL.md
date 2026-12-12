@@ -1,16 +1,16 @@
 ---
 name: motion-style-packs
 description: >-
-  Six reusable commercial and editorial motion-graphics visual style packs
+  Seven reusable commercial and editorial motion-graphics visual style packs
   extracted from proven Reels and promo formats: editorial-crimson-collage,
   apple-saas-ui-motion, bold-brand-app-promo, arab-heritage-story,
-  obsidian-glow-ui, and arabic-code-motion. Supports Remotion (React),
-  deterministic standalone HTML/JS seek(t), and ArtCraft EffectCraft (Engine C)
-  rendering, Arabic (RTL) and English (LTR) typography, and strict Zero-Music
-  voiceover + SFX compliance.
+  obsidian-glow-ui, arabic-code-motion, and digage-white-studio. Supports
+  Remotion (React), deterministic standalone HTML/JS seek(t), and ArtCraft
+  EffectCraft (Engine C) rendering, Arabic (RTL) and English (LTR) typography,
+  and strict Zero-Music voiceover + SFX compliance.
 ---
 
-# `/motion-style-packs` — 6 Reusable Motion-Graphics Style Packs
+# `/motion-style-packs` — 7 Reusable Motion-Graphics Style Packs
 
 Load **ONLY 1 style pack** (`styles/<style_id>.md` + `presets/<style_id>.json`) per project so typography, palette tokens, spring/easing curves, and object-carried transitions stay coherent across every scene.
 
@@ -26,6 +26,7 @@ Load **ONLY 1 style pack** (`styles/<style_id>.md` + `presets/<style_id>.json`) 
 | **`arab-heritage-story`** | Warm Arab Heritage Storytelling | `hybrid-plates` | `9:16` · `30fps` · `96 BPM` | Heritage F&B, artisanal/luxury Arab brands, terracotta film grain, geometric stars, calligraphy emblems |
 | **`obsidian-glow-ui`** | Dark Volumetric Glow & 3D Macro UI | `pure-code` | `16:9` · `30fps` · `124 BPM` | AI/developer launches, obsidian aurora glow, 3D macro dropdown zooms, blur-to-sharp streaming type |
 | **`arabic-code-motion`** | Clean Alabaster Code-Driven Arabic Motion | `pure-code` | `9:16` · `30fps` · `116 BPM` | Arabic explainers, creator tech reels, alabaster UI cards, live code-to-preview, Arabic-Indic counters |
+| **`digage-white-studio`** | Digital Age White-Studio Zero-Slop Swiss RTL | `pure-code` | `9:16` & `16:9` · `30fps` · `122 BPM` | Digital Age & clean editorial Arabic promos: pure white studio + Cyan/Magenta air washes, true symmetric center (`CX=540/960`), zero pill badges/card slop, optical text centering, Sudanese `Charon` VO + non-musical SFX |
 
 > **CLI Integration:** List presets via `python scripts/video_director.py styles`, inspect one via `python scripts/video_director.py styles --id <style_id>`, and scaffold a pre-styled brief + beat sheet via `python scripts/video_director.py brief-init --style <style_id> ...`.
 
@@ -73,7 +74,7 @@ Use when you want an editable After Effects-class project (`.ecproj`) with nativ
 
 ---
 
-## 3. Non-Negotiable Guardrails (All 6 Styles)
+## 3. Non-Negotiable Guardrails (All 7 Styles)
 
 1. **IMMUTABLE ZERO-MUSIC POLICY:** Never generate, attach, mix, or suggest background music, melodies, musical instruments, or songs. Deliver **Human Voiceover + Clean Non-Musical UI/Motion SFX only** (`impact`, `whoosh`, `click`, `pop`, `riser`, `ambience`).
 2. **Arabic (RTL) Ligature & BiDi Safety:**

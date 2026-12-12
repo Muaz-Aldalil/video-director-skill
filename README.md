@@ -11,7 +11,7 @@ This repository bundles the original **`/video-director`** orchestrator, 12 deep
 | Component | Role | Capabilities |
 | :--- | :--- | :--- |
 | **`video-director`** *(Original)* | Master Creative Director & Orchestrator | Adaptive vague-idea agency interview, immutable Zero-Music Policy (`POLICY_LOCK.md`), 12 domain playbooks (`00`–`11`), 24 Remotion shot cards, 6 editorial explainer grammars, hybrid AI video/image routing (with Pre-Flight Credit Gate), single-take human VO & Arabic Tashkeel pronunciation prep, FFmpeg vocal mastering, audio cadence detection, Anti-PPT & Zero-Music storyboard linting, WhisperX/SRT caption alignment, safe-zone contact sheets, CSV A/B batching, and MP4 QA |
-| **`motion-style-packs`** *(Original)* | 6 Reusable Motion Style Packs | Progressive-disclosure visual/motion presets (`editorial-crimson-collage`, `apple-saas-ui-motion`, `bold-brand-app-promo`, `arab-heritage-story`, `obsidian-glow-ui`, `arabic-code-motion`) with JSON tokens, dual Remotion + HTML `seek(t)` code snippets, and Arabic RTL / Zero-Music rules |
+| **`motion-style-packs`** *(Original)* | 7 Reusable Motion Style Packs | Progressive-disclosure visual/motion presets (`editorial-crimson-collage`, `apple-saas-ui-motion`, `bold-brand-app-promo`, `arab-heritage-story`, `obsidian-glow-ui`, `arabic-code-motion`, `digage-white-studio`) with JSON tokens, dual Remotion + HTML `seek(t)` + EffectCraft guidance, and Arabic RTL / Zero-Music rules |
 | **`remotion-best-practices`** *(Bundled)* | React Programmatic Video Engine | Official Remotion best practices across 14 modules (`create`, `markup`, `render`, `elements`, `multimedia`, `studio`, `maps`, etc.) |
 | **`remotion-captions`** *(Bundled)* | Word-Level Kinetic Captions | Whisper/JSON caption transcription, SRT import, and TikTok/Reels active-word caption rendering |
 | **`ffmpeg-skill`** *(Bundled)* | 41 Local FFmpeg Tools | Lossless cuts, silence removal, `9:16` reframing, subtitle burn-in, overlays, EBU R128 loudness, and platform compliance exports — zero cloud, zero API keys |
@@ -39,17 +39,35 @@ This repository bundles the original **`/video-director`** orchestrator, 12 deep
 
 ## Installation
 
-### Option 1 — Skills CLI (Recommended for Antigravity, Claude Code, Codex, Cursor, OpenCode)
+### Option 1 — Team Onboarding & Self-Contained Antigravity Plugin (Recommended)
 
-```bash
-# Install the entire 5-skill video suite
-npx skills add Muaz-Aldalil/video-director-skill
+This repository includes `plugin.json`, `rules/AGENTS.md` (Immutable Zero-Music Policy), `scripts/setup-windows.ps1`, `scripts/setup-mac.sh`, and a ready-to-paste AI agent onboarding prompt in **[`TEAM_SETUP.md`](./TEAM_SETUP.md)**.
 
-# Or install only the master /video-director orchestrator
-npx skills add Muaz-Aldalil/video-director-skill@video-director
+```powershell
+# Windows (PowerShell 5.1+) — installs runtimes, plugin, 6 CC0 SFX companion skills, Playwright & EffectCraft MCP
+git clone https://github.com/Muaz-Aldalil/video-director-skill.git "$env:USERPROFILE\.gemini\config\plugins\video-director"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\config\plugins\video-director\scripts\setup-windows.ps1"
 ```
 
-### Option 2 — Clone Directly
+```bash
+# macOS / Linux (Bash)
+git clone https://github.com/Muaz-Aldalil/video-director-skill.git "$HOME/.gemini/config/plugins/video-director"
+bash "$HOME/.gemini/config/plugins/video-director/scripts/setup-mac.sh"
+```
+
+Pull future updates in one command: `git -C ~/.gemini/config/plugins/video-director pull --ff-only`. See [`TEAM_SETUP.md`](./TEAM_SETUP.md) for the copy-paste prompt teammates can hand directly to their AI agents, ArtCraft Suite setup (5 approved apps — never `LoopCraft`), and team licensing notes.
+
+### Option 2 — Skills CLI (Claude Code, Codex, Cursor, OpenCode, Antigravity)
+
+```bash
+# Install the entire 5-skill video suite globally
+npx skills add Muaz-Aldalil/video-director-skill -g -y
+
+# Or install only the master /video-director orchestrator
+npx skills add Muaz-Aldalil/video-director-skill@video-director -g -y
+```
+
+### Option 3 — Manual Copy From Clone
 
 ```bash
 git clone https://github.com/Muaz-Aldalil/video-director-skill.git

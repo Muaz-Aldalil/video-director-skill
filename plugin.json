@@ -1,0 +1,26 @@
+{
+  "name": "video-director",
+  "displayName": "Video Director",
+  "version": "3.0.0",
+  "description": "Principal Motion Graphics Director & Hybrid Video Production Architect for commercials, brand/anniversary films, software explainers, motion-only spots, Reels/TikTok/Shorts, AI-assisted hybrid video & images, thumbnails, and Arabic (RTL) / English (LTR) voiceovers.",
+  "author": {
+    "name": "Muaz Aldalil"
+  },
+  "repository": "https://github.com/Muaz-Aldalil/video-director-skill",
+  "keywords": [
+    "video",
+    "motion-graphics",
+    "commercial",
+    "explainer",
+    "reels",
+    "shorts",
+    "remotion",
+    "effectcraft",
+    "artcraft",
+    "ffmpeg",
+    "voiceover",
+    "arabic-rtl",
+    "zero-music"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,142 @@
+{
+  "style_id": "digage-white-studio",
+  "display_name": "Digital Age White Studio (Zero-Slop Swiss RTL)",
+  "summary": "Luminous porcelain-white studio canvas with Digital Age Cyan & Magenta air washes, true symmetric centering (CX=540/960), zero pill badges or generic boxed cards, Swiss architectural hairlines, optical text centering, single elevated white UI window with macOS cursor click, and Sudanese-friendly Arabic narration + crisp non-musical UI SFX.",
+  "archetype": "white-studio-editorial-ui",
+  "engine_fit": "pure-code",
+  "recommended_engines": ["effectcraft", "remotion", "html-seek"],
+  "default_aspect": "9:16",
+  "default_platform": "reels",
+  "recommended_fps": 30,
+  "recommended_bpm": 122,
+  "playbook_path": "skills/motion-style-packs/styles/digage-white-studio.md",
+  "palette": {
+    "bg_primary": "#FAFBFC",
+    "bg_secondary": "#FFFFFF",
+    "surface_card": "#FFFFFF",
+    "surface_paper": "#FFFDF9",
+    "surface_tint": "#F4F7FA",
+    "text_primary": "#0B1220",
+    "text_secondary": "#334155",
+    "text_muted": "#64748B",
+    "accent_primary": "#00BCD4",
+    "accent_primary_deep": "#0097B2",
+    "accent_secondary": "#E91E63",
+    "hairline_border": "#CBD5E1",
+    "hairline_soft": "#E2E8F0",
+    "shadow": "#0F172A"
+  },
+  "fonts": {
+    "en_display": "Inter",
+    "en_body": "Inter",
+    "ar_display": "Dubai",
+    "ar_body": "Dubai",
+    "mono": "JetBrains Mono"
+  },
+  "canvas_centering": {
+    "9x16_cx": 540.0,
+    "16x9_cx": 960.0,
+    "optical_text_midpoint_ratios": {
+      "Dubai": 0.39,
+      "Inter": 0.438,
+      "JetBrains Mono": 0.438
+    },
+    "note": "Always center symmetrically on true canvas midpoint (540 on 9:16, 960 on 16:9). Compute box_y = cy - (ratio * size + (n_lines - 1) * leading * 0.5) so labels inside buttons and search bars sit optically dead-center."
+  },
+  "anti_slop_rules": [
+    "NEVER wrap dates, kickers, stepper steps, status labels, or CTA footers in rounded pill badges.",
+    "NEVER use dark or generic rounded feature cards with identical colored bottom bars.",
+    "Use open Swiss architectural hairline grids, clean vertical/horizontal dividers, and borderless floating icons.",
+    "Limit elevated white UI containers to at most ONE realistic interactive app window (with soft diffused drop shadow and divider-separated rows, never nested cards-inside-cards) and ONE floating search bar.",
+    "Use realistic sharp-cornered white paper sheets with soft shadows for manual-paperwork 'Before' beats.",
+    "Use borderless colored text + tiny glowing status dot SVG for passive statuses; reserve solid filled buttons strictly for interactive cursor-click targets."
+  ],
+  "voiceover_preset": {
+    "tts_provider": "gemini-api",
+    "tts_model": "gemini-3.8-flash-tts",
+    "transcribe_model": "gemini-3.5-transcribe",
+    "voice": "Charon",
+    "locale": "ar-XA",
+    "dialect": "Sudanese-Friendly Professional Arabic (Khartoum educated business tone)",
+    "style_prompt": "Warm, confident, authentic Sudanese Arabic tech commercial narrator (لهجة سودانية احترافية مهذبة وقريبة من الناس), natural Khartoum educated business tone, clear energetic flow with brief natural pauses between sentences, studio close-mic warmth, never exaggerated or comedic",
+    "vocalization_requirement": "Full Arabic Tashkeel (75%+ diacritics) + phonetic brand mapping before TTS generation",
+    "phonetic_map": {
+      "Digital Age": "دِيجِتَالْ أَيْجْ",
+      "DigAge": "دِيجْ إِيجْ",
+      "digagesolutions.com": "دِيجْ إِيجْ سُولُوشِنْز دُوتْ كُومْ"
+    },
+    "timing_rule": "Generate single-take VO first, transcribe to SRT, then lock all visual scene windows and SFX hits to the exact SRT timestamps.",
+    "loudness_target_lufs": -16.0,
+    "true_peak_ceiling_dbfs": -4.0
+  },
+  "motion": {
+    "cut_cadence_sec": [3.5, 5.8],
+    "remotion_springs": {
+      "primary": { "damping": 20, "stiffness": 260, "mass": 0.85 },
+      "camera": { "damping": 28, "stiffness": 120, "mass": 1.0 }
+    },
+    "html_easings": {
+      "enter": "easeOutCubic",
+      "exit": "easeInCubic",
+      "pop": "easeOutBack"
+    },
+    "default_transition": "TRANS-OPTICAL-SCAN-WIPE"
+  },
+  "role_recipes": {
+    "hook": {
+      "shot_recipe": "HOOK-SLAM",
+      "camera_move": "Smooth slow push-in 94% -> 105% on centered orbital rings and dot-matrix globes",
+      "visual_hint": "Luminous white studio canvas, borderless cyan eyebrow + thin magenta rule, bold slate headline with cyan accent keyword, snapping into crisp Digital Age emblem + wordmark",
+      "transition_out": "Clean cross-scale into Swiss hairline grid"
+    },
+    "problem": {
+      "shot_recipe": "PROOF-BEFORE-AFTER",
+      "camera_move": "Tilted physical white paper sheets sliding in with soft drop shadows -> sweeping cyan optical scanner beam -> crisp borderless digital rows",
+      "visual_hint": "Sharp-cornered off-white paper sheets (#FFFDF9) for manual clutter cleared by a luminous cyan scanner line into borderless checkmarked rows",
+      "transition_out": "Optical cyan scanner wipe"
+    },
+    "solve": {
+      "shot_recipe": "GRID-SWISS-ARCHITECTURAL",
+      "camera_move": "Trim-Path Swiss hairline grid draw + rotating intersection stars + open quadrant entries",
+      "visual_hint": "Zero boxed cards: open icon + bold Arabic title + muted subtitle + thin cyan/magenta underline inside architectural hairline quadrants",
+      "transition_out": "Gentle scale glide into 3D perspective matrix"
+    },
+    "demo": {
+      "shot_recipe": "UI-CURSOR-CLICK",
+      "camera_move": "3D Null RTL perspective tilt (+rotateY) on ONE elevated pure-white app window + curved dark macOS cursor glide -> 0.84x click dip -> button flip magenta to cyan + RTL progress bar sweep",
+      "visual_hint": "Borderless kinetic stepper above window; divider-separated rows inside window; borderless live status dots + one mathematically centered interactive action button",
+      "transition_out": "Smooth scale exit"
+    },
+    "proof": {
+      "shot_recipe": "UI-25D-FLOAT",
+      "camera_move": "Minimalist white/silver laptop rise + floating elevated pure-white search pill pop + LTR typewriter URL + cursor click",
+      "visual_hint": "Pure white studio laptop with soft diffused shadow and optically dead-center LTR digagesolutions.com typewriter inside floating search bar",
+      "transition_out": "Radial parallax zoom into capability constellation"
+    },
+    "comparison": {
+      "shot_recipe": "GRID-OPEN-COLUMNS",
+      "camera_move": "3D mirrored RTL perspective glide (+rotateY) over open hairline-divided columns",
+      "visual_hint": "Open architectural columns separated solely by thin #CBD5E1 hairlines, crisp light-mode vector icons, minimal monospace index numbers, zero rounded boxes",
+      "transition_out": "Smooth push into demo"
+    },
+    "agitate": {
+      "shot_recipe": "PARALLAX-CONSTELLATION",
+      "camera_move": "Radial outward 3D parallax drift of 6 borderless icon+label pairs around a subtle orbital hairline framing the center headline",
+      "visual_hint": "Zero cards or boxes: 6 crisp light-mode vector icons with bold Arabic labels orbiting cleanly outside the center ellipse",
+      "transition_out": "Orbit expansion into finale"
+    },
+    "cta_endcard": {
+      "shot_recipe": "CTA-BRAND-LOCKUP",
+      "camera_move": "Sweeping Cyan & Magenta orbital arcs framing crisp emblem + wordmark + borderless editorial CTA with living background drift",
+      "visual_hint": "Un-washed vector emblem + two-tone wordmark + thin cyan/magenta divider + tagline + borderless magenta CTA callout + clean hairline + LTR URL & WhatsApp (no boxy CTA card)",
+      "transition_out": "Living end hold >= 2.0s"
+    }
+  },
+  "sfx_palette": ["riser", "whoosh", "click", "pop", "impact", "typing"],
+  "rtl_rules": [
+    "Always set direction: 'rtl' and tracking: 0 on all Arabic layers; never animate Arabic character-by-character (use word-based basedOn: 2 or whole-line transitions).",
+    "Mirror 3D perspective (+rotateY), progress fills (right -> left), steppers (right -> left), and cursor entry paths for natural RTL scan order.",
+    "Isolate Latin URLs, emails, and phone numbers in separate direction: 'ltr' layers using Inter or JetBrains Mono.",
+    "Calibrate vertical centering via empirically probed ink midpoints (Dubai: 0.390*size, Inter/Mono: 0.438*size) and inspect render_preview after every scene."
+  ]
+}

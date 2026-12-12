@@ -780,6 +780,7 @@ class TestVideoDirectorCLI(unittest.TestCase):
             "arab-heritage-story",
             "obsidian-glow-ui",
             "arabic-code-motion",
+            "digage-white-studio",
         )
         required_keys = (
             "style_id",
@@ -822,7 +823,14 @@ class TestVideoDirectorCLI(unittest.TestCase):
             rc = video_director.main(["styles", "--output", str(styles_out)])
             self.assertEqual(rc, 0)
             summary = json.loads(styles_out.read_text(encoding="utf-8"))
-            self.assertEqual(summary["count"], 6)
+            self.assertEqual(summary["count"], 7)
+
+            digage_out = Path(tmp) / "digage.json"
+            rc_digage = video_director.main(["styles", "--id", "digage-white-studio", "--output", str(digage_out)])
+            self.assertEqual(rc_digage, 0)
+            digage = json.loads(digage_out.read_text(encoding="utf-8"))
+            self.assertEqual(digage["style_id"], "digage-white-studio")
+            self.assertEqual(digage["canvas_centering"]["9x16_cx"], 540.0)
 
             single_out = Path(tmp) / "single.json"
             rc_single = video_director.main(["styles", "--id", "arabic-code-motion", "--output", str(single_out)])
@@ -1098,6 +1106,46 @@ class TestVideoDirectorCLI(unittest.TestCase):
             self.assertEqual(checks_map.get("color_space"), "PASS")
             self.assertEqual(checks_map.get("frame_rate"), "PASS")
             self.assertEqual(checks_map.get("mono_collapse"), "PASS")
+
+    def test_team_plugin_package_and_setup_scripts(self):
+        plugin_path = WORKSPACE_ROOT / "plugin.json"
+        rules_path = WORKSPACE_ROOT / "rules" / "AGENTS.md"
+        team_doc_path = WORKSPACE_ROOT / "TEAM_SETUP.md"
+        win_script = WORKSPACE_ROOT / "scripts" / "setup-windows.ps1"
+        mac_script = WORKSPACE_ROOT / "scripts" / "setup-mac.sh"
+
+        for p in (plugin_path, rules_path, team_doc_path, win_script, mac_script):
+            self.assertTrue(p.is_file(), f"Missing team onboarding file: {p}")
+
+        manifest = json.loads(plugin_path.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["name"], "video-director")
+        self.assertEqual(manifest["version"], "3.0.0")
+        self.assertEqual(manifest["license"], "MIT")
+
+        rules_txt = rules_path.read_text(encoding="utf-8")
+        self.assertIn("IMMUTABLE ZERO-MUSIC RULE", rules_txt)
+        self.assertIn("POLICY_LOCK.md", rules_txt)
+
+        for doc in (team_doc_path, win_script, mac_script):
+            txt = doc.read_text(encoding="utf-8")
+            self.assertIn("getartcraft.com", txt, f"Missing ArtCraft URL in {doc.name}")
+            self.assertIn("LoopCraft", txt, f"Missing LoopCraft zero-music ban in {doc.name}")
+            self.assertIn("effectcraft", txt.lower(), f"Missing EffectCraft MCP wiring in {doc.name}")
+
+        if sys.platform.startswith("win") and shutil.which("powershell"):
+            proc = subprocess.run(
+                [
+                    "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                    "-File", str(win_script), "-DryRun",
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=60,
+            )
+            self.assertEqual(proc.returncode, 0, f"setup-windows.ps1 -DryRun failed:\n{proc.stdout}\n{proc.stderr}")
+            self.assertIn("[DRY-RUN]", proc.stdout)
 
 
 if __name__ == "__main__":
