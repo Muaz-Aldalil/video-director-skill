@@ -1147,6 +1147,124 @@ class TestVideoDirectorCLI(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, f"setup-windows.ps1 -DryRun failed:\n{proc.stdout}\n{proc.stderr}")
             self.assertIn("[DRY-RUN]", proc.stdout)
 
+    def test_external_sfx_registry_zero_music_and_repo_guard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            ext_dir = tmp_path / "external_sfx"
+            (ext_dir / "01_whooshes").mkdir(parents=True)
+            (ext_dir / "_review_human_listen").mkdir(parents=True)
+            (ext_dir / "_quarantine_musical").mkdir(parents=True)
+            (ext_dir / "01_whooshes" / "clean-whoosh.wav").write_bytes(b"RIFF")
+            (ext_dir / "01_whooshes" / "unverified-whoosh.wav").write_bytes(b"RIFF")
+            (ext_dir / "_review_human_listen" / "mystery-ding.wav").write_bytes(b"RIFF")
+            (ext_dir / "_quarantine_musical" / "orchestral-strings.wav").write_bytes(b"RIFF")
+
+            ext_manifest = ext_dir / "manifest.json"
+            ext_manifest.write_text(
+                json.dumps(
+                    {
+                        "policy": {"redistributable": False},
+                        "sounds": [
+                            {
+                                "id": "clean-whoosh",
+                                "file": "01_whooshes/clean-whoosh.wav",
+                                "category": "01_whooshes",
+                                "duration_sec": 1.2,
+                                "true_peak_dbfs": -1.5,
+                                "zero_music_status": "cleared",
+                                "license_tier": "commercial_artlist",
+                                "commercial_cleared_if_licensed": True,
+                                "redistributable": False,
+                            },
+                            {
+                                "id": "unverified-whoosh",
+                                "file": "01_whooshes/unverified-whoosh.wav",
+                                "category": "01_whooshes",
+                                "duration_sec": 0.9,
+                                "true_peak_dbfs": -2.0,
+                                "zero_music_status": "cleared",
+                                "license_tier": "unverified_local_only",
+                                "commercial_cleared_if_licensed": False,
+                                "redistributable": False,
+                            },
+                            {
+                                "id": "mystery-ding",
+                                "file": "_review_human_listen/mystery-ding.wav",
+                                "category": "_review_human_listen",
+                                "duration_sec": 0.8,
+                                "true_peak_dbfs": -1.5,
+                                "zero_music_status": "review_required",
+                                "license_tier": "commercial_artlist",
+                                "commercial_cleared_if_licensed": True,
+                                "redistributable": False,
+                            },
+                            {
+                                "id": "orchestral-strings",
+                                "file": "_quarantine_musical/orchestral-strings.wav",
+                                "category": "_quarantine_musical",
+                                "duration_sec": 6.5,
+                                "true_peak_dbfs": -1.5,
+                                "zero_music_status": "blocked_musical",
+                                "license_tier": "commercial_artlist",
+                                "commercial_cleared_if_licensed": True,
+                                "redistributable": False,
+                            },
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            reg_path = tmp_path / "sfx_libraries.json"
+            out_reg = tmp_path / "reg_out.json"
+            rc_reg = video_director.main([
+                "sfx", "--register", "test-ext",
+                "--manifest", str(ext_manifest),
+                "--registry", str(reg_path),
+                "--output", str(out_reg),
+            ])
+            self.assertEqual(rc_reg, 0)
+            reg_info = json.loads(out_reg.read_text(encoding="utf-8"))
+            self.assertEqual(reg_info["counts"]["cleared"], 2)
+            self.assertEqual(reg_info["counts"]["blocked_musical"], 1)
+
+            # Default query returns only cleared SFX (excludes review + blocked_musical)
+            out_q = tmp_path / "query.json"
+            rc_q = video_director.main([
+                "sfx", "--search", "whoosh", "--commercial-only",
+                "--registry", str(reg_path), "--output", str(out_q),
+            ])
+            self.assertEqual(rc_q, 0)
+            qdata = json.loads(out_q.read_text(encoding="utf-8"))
+            self.assertEqual([m["id"] for m in qdata["matches"]], ["clean-whoosh"])
+            self.assertEqual(qdata["excluded_musical_count"], 1)
+            self.assertEqual(qdata["excluded_review_count"], 1)
+
+            # Even with --include-review, blocked_musical is NEVER returned
+            out_rev = tmp_path / "review.json"
+            rc_rev = video_director.main([
+                "sfx", "--include-review",
+                "--registry", str(reg_path), "--output", str(out_rev),
+            ])
+            self.assertEqual(rc_rev, 0)
+            rev_ids = [m["id"] for m in json.loads(out_rev.read_text(encoding="utf-8"))["matches"]]
+            self.assertIn("mystery-ding", rev_ids)
+            self.assertNotIn("orchestral-strings", rev_ids)
+
+            # Repo guard: refuse registering non-redistributable manifest inside skill repo
+            in_repo_manifest = WORKSPACE_ROOT / "out" / "_tmp_test_nonredist_manifest.json"
+            in_repo_manifest.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                in_repo_manifest.write_text(ext_manifest.read_text(encoding="utf-8"), encoding="utf-8")
+                rc_bad = video_director.main([
+                    "sfx", "--register", "bad-in-repo",
+                    "--manifest", str(in_repo_manifest),
+                    "--registry", str(reg_path),
+                ])
+                self.assertEqual(rc_bad, 1)
+            finally:
+                if in_repo_manifest.exists():
+                    in_repo_manifest.unlink()
+
 
 if __name__ == "__main__":
     unittest.main()

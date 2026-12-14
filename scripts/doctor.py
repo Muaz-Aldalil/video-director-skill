@@ -24,6 +24,7 @@ if str(SCRIPTS_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_ROOT))
 
 from policy_guard import verify_policy_lock  # noqa: E402
+from sfx_library import get_sfx_libraries_summary  # noqa: E402
 from style_packs import get_style_pack_ids  # noqa: E402
 
 
@@ -147,6 +148,7 @@ def run_doctor() -> Dict[str, Any]:
     artcraft = _detect_artcraft_suite()
     artcraft_ready_count = sum(1 for info in artcraft.values() if info["available"])
     style_ids = get_style_pack_ids()
+    sfx_libraries = get_sfx_libraries_summary()
     policy_lock = verify_policy_lock()
 
     core_ready = bool(binaries["ffmpeg"]["available"] and binaries["ffprobe"]["available"])
@@ -162,6 +164,10 @@ def run_doctor() -> Dict[str, Any]:
         recommendations.append("Optional: install ArtCraft EffectCraft for native Engine C motion graphics compositing.")
     if not style_ids:
         recommendations.append("Style packs directory missing (`skills/motion-style-packs/presets/`).")
+    if sfx_libraries["registered_count"] > sfx_libraries["ready_count"]:
+        recommendations.append(
+            f"One or more external SFX manifests in {sfx_libraries['registry_path']} are missing; run `video_director.py sfx --list-libraries`."
+        )
     if not librosa_available:
         recommendations.append("Optional: `audio-beats --mode cadence` works offline via FFmpeg; install librosa only for rhythmic percussive tracking.")
     if not binaries["whisperx"]["available"]:
@@ -185,6 +191,7 @@ def run_doctor() -> Dict[str, Any]:
         "binaries": binaries,
         "artcraft": artcraft,
         "style_packs_count": len(style_ids),
+        "sfx_libraries": sfx_libraries,
         "optional_python": optional_python,
         "gemini_api_auth": gemini_auth,
         "engines": {
@@ -193,6 +200,7 @@ def run_doctor() -> Dict[str, Any]:
             "local_html_seek_capture": html_capture_ready,
             "local_artcraft_effectcraft": bool(artcraft["effectcraft"]["available"]),
             "local_artcraft_suite_count": artcraft_ready_count,
+            "external_sfx_libraries_ready": sfx_libraries["ready_count"],
             "gemini_api_media_and_tts": bool(gemini_auth["auth_configured"]),
             "whisperx_local_alignment": bool(binaries["whisperx"]["available"]),
             "librosa_beat_tracking": librosa_available,
@@ -205,6 +213,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     report = run_doctor()
     artcraft_count = report["engines"]["local_artcraft_suite_count"]
     artcraft_total = len(ARTCRAFT_APPS)
+    sfx_ready = report["sfx_libraries"]["ready_count"]
+    sfx_cleared = report["sfx_libraries"]["total_cleared_sounds"]
     if getattr(args, "output", None):
         out_path = _write_json(Path(args.output), report)
         print(
@@ -213,6 +223,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             f"remotion={report['engines']['local_remotion']} | "
             f"artcraft={artcraft_count}/{artcraft_total} | "
             f"styles={report['style_packs_count']} | "
+            f"sfx_libs={sfx_ready}({sfx_cleared} cleared) | "
             f"gemini_auth={report['engines']['gemini_api_media_and_tts']} -> {out_path}"
         )
     else:
@@ -222,6 +233,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             f"remotion={report['engines']['local_remotion']} | "
             f"artcraft={artcraft_count}/{artcraft_total} | "
             f"styles={report['style_packs_count']} | "
+            f"sfx_libs={sfx_ready}({sfx_cleared} cleared) | "
             f"gemini_auth={report['engines']['gemini_api_media_and_tts']} | "
             f"whisperx={report['engines']['whisperx_local_alignment']} | "
             f"librosa={report['engines']['librosa_beat_tracking']}"

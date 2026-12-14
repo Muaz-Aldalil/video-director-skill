@@ -59,8 +59,9 @@ Measure the **final exported `.mp4`** via `video_director.py qa-check` (AAC enco
 - **Integrated Loudness:** **`-16.0 LUFS` (`-18.0` to `-14.0 LUFS`)**
 - **True Peak:** **`<= -4.0 dBFS` target** (hard fail `> -1.0 dBFS`)
 - **Mono Collapse Check:** Verified automatically by `qa-check` (`-ac 1 -af ebur128=peak=true`) so phone single-speakers never lose vocal/SFX energy from phase cancellation.
-- **Commercial Rights Gate:**
-  - **CC0 (Freesound CC0, Kenney, `sound-effects` default kit):** Cleared for commercial ads; log in `CREDITS.txt`.
-  - **Mixkit Free License:** Cleared for online/social ads; keep strictly in local render cache—never commit into templates or skill repos.
-  - **CC-BY-NC / Unverified:** Strictly blocked for paid/commercial deliverables.
+- **Commercial Rights Gate & External Local SFX Registry:**
+  - **CC0 (Freesound CC0, Kenney, `sound-effects` default kit):** Cleared for commercial ads and safe to bundle; log in `CREDITS.txt`.
+  - **Mixkit Free License / Commercial Personal SFX Packs (Artlist, Motion Array, Pixabay):** Keep **strictly outside the git repo** in a local folder with its own `manifest.json` and register it in the user-local registry (`~/.gemini/config/video-director/sfx_libraries.json`, override via `VIDEO_DIRECTOR_SFX_REGISTRY`) using `python scripts/video_director.py sfx --register <id> --manifest <path>`. Never commit or bundle non-CC0 audio into skill repos or templates.
+  - **Zero-Music & Commercial Query Filter:** Query registered libraries with `python scripts/video_director.py sfx --category <cat> --commercial-only`. Musical/drum/synth files (`blocked_musical`) are permanently excluded by `sfx_library.py`; unverified/YouTube-rip and `review_required` assets are excluded unless explicitly audited.
+  - **CC-BY-NC / Unverified / YouTube Rips:** Strictly blocked for paid/commercial deliverables.
 - **5 Human-Listen Timestamps:** Hand the Owner the 5 riskiest audio moments (hook impact, loudest SFX peak, tightest speech-to-SFX seam, silence-to-reveal drop, CTA end-card settle) for quick headphone verification.

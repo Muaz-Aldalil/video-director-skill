@@ -3,7 +3,7 @@
 Purpose: Unified CLI router for /video-director (thin dispatcher delegating to
          modular planning, style-pack, audio, caption, storyboard, QA, and doctor engines).
 Reused In: skills/video-director/SKILL.md (standalone or Agent OS)
-Key Subcommands: doctor | styles | specs | beat-grid | audio-beats | brief-init | storyboard-lint |
+Key Subcommands: doctor | styles | sfx | specs | beat-grid | audio-beats | brief-init | storyboard-lint |
                  voice-prep | vocal-master | align-captions | ab-matrix | contact-sheet | qa-check
 """
 
@@ -33,6 +33,7 @@ from planning import (  # noqa: E402
 )
 from policy_guard import assert_policy_intact  # noqa: E402
 from qa_check import cmd_qa_check  # noqa: E402
+from sfx_library import cmd_sfx  # noqa: E402
 from storyboard_lint import cmd_storyboard_lint  # noqa: E402
 from style_packs import cmd_styles, get_style_pack_ids  # noqa: E402
 from vocal_master import cmd_vocal_master  # noqa: E402
@@ -93,6 +94,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_styles.add_argument("--id", choices=style_choices if style_choices else None, help="Optional style pack ID to inspect in full.")
     p_styles.add_argument("--output", help="Optional output JSON path.")
     p_styles.set_defaults(func=cmd_styles)
+
+    p_sfx = sub.add_parser("sfx", help="Register, inspect, or search external local SFX libraries (Zero-Music enforced; outside git).")
+    p_sfx.add_argument("--list-libraries", action="store_true", help="List registered external SFX libraries and health counts.")
+    p_sfx.add_argument("--register", help="Register or update an external library ID in the user-local registry.")
+    p_sfx.add_argument("--manifest", help="Path to external library manifest.json (used with --register).")
+    p_sfx.add_argument("--notes", help="Optional description/license notes (used with --register).")
+    p_sfx.add_argument("--unregister", help="Remove a library ID from the user-local registry.")
+    p_sfx.add_argument("--search", help="Keyword filter across sound IDs, filenames, categories, and notes.")
+    p_sfx.add_argument("--category", help="Substring filter on category folder/name (e.g. whooshes, fire, impacts, foley).")
+    p_sfx.add_argument("--library", help="Restrict query to a specific registered library ID.")
+    p_sfx.add_argument("--commercial-only", action="store_true", help="Return only CC0 or commercial-licensed entries (excludes unverified & YouTube rips).")
+    p_sfx.add_argument("--include-review", action="store_true", help="Include human-listen review entries (blocked musical files are NEVER returned).")
+    p_sfx.add_argument("--registry", help="Optional override path for sfx_libraries.json registry.")
+    p_sfx.add_argument("--output", help="Optional output JSON path.")
+    p_sfx.set_defaults(func=cmd_sfx)
 
     p_ab = sub.add_parser("ab-matrix", help="Validate CSV A/B ad variants and generate Remotion render manifest.")
     p_ab.add_argument("--csv", required=True, help="Path to variants CSV.")

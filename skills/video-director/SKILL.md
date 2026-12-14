@@ -109,6 +109,8 @@ Run from the skill repository root (`python scripts/video_director.py <cmd>`) or
 ```powershell
 python scripts/video_director.py doctor
 python scripts/video_director.py styles
+python scripts/video_director.py sfx --list-libraries
+python scripts/video_director.py sfx --category whooshes --commercial-only
 python scripts/video_director.py specs --platform universal-9x16 --output out/specs.json --svg-guide out/safezone.svg
 python scripts/video_director.py brief-init --title "POS Commercial" --format commercial --platform youtube --locale bilingual --duration 60 --audio-mode vo-sfx --output out/project
 python scripts/video_director.py beat-grid --bpm 120 --duration 15 --fps 30 --beats-per-scene 4 --output out/beat_grid.json
@@ -122,4 +124,4 @@ python scripts/video_director.py contact-sheet --input out/final.mp4 --platform 
 python scripts/video_director.py qa-check --input out/final.mp4 --platform reels --output out/qa_report.json
 ```
 
-All 13 subcommands write structured artifacts to `--output` and run 100% locally with Python 3.10+ stdlib (`ffmpeg`/`ffprobe` required for media inspection/mastering; optional `uv run --with librosa` & `whisperx`).
+All 14 subcommands write structured artifacts to `--output` and run 100% locally with Python 3.10+ stdlib (`ffmpeg`/`ffprobe` required for media inspection/mastering; optional `uv run --with librosa` & `whisperx`).
